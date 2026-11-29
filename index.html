@@ -96,6 +96,10 @@
   .cstory.hy .cs-story{font-size:clamp(1.05rem,2.7vmin,1.75rem);line-height:1.5;}
   .cstory:not(.has-photo) .cs-body{text-align:center;max-width:72ch;}
   .top-end{display:flex;flex-direction:column;align-items:flex-end;gap:.6em;}
+  /* אייקוני SVG מוטבעים — מחליפים אמוג׳י צבעוני שלא נטען תמיד (יוצא ריבוע לבן) על מסך הקומה. נטענים זהה בכל מכשיר, לא תלויים בפונט, ועוברים את רימון. */
+  .ic{display:inline-flex;width:1em;height:1em;flex:none;vertical-align:-.14em;}
+  .ic svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .hyy-head .ic,.rich-hyy-head .ic,.rich-ev-eyebrow .ic,.cs-eyebrow .ic,.chabad-ev .ic,.msgs-title .ic{margin-inline-end:.32em;}
   .bsd-chip{color:var(--d-accent);border:1px solid var(--d-line);background:var(--d-card-bg);border-radius:999px;padding:.28em 1em;font-size:clamp(.82rem,1.9vmin,1.15rem);letter-spacing:.16em;}
   .zman{display:flex;align-items:center;gap:.5em;background:var(--d-card-bg);border:1px solid var(--d-line);border-radius:999px;padding:.4em 1em;font-size:clamp(.9rem,2.1vmin,1.3rem);color:var(--d-muted);}
   .zman b{color:var(--d-accent);font-weight:800;font-variant-numeric:tabular-nums;}
@@ -318,7 +322,7 @@
   <div class="accent-top"></div>
   <div class="disp-top">
     <div class="top-start"><div class="dow" id="dow">—</div><div class="hdate" id="hdate">—</div><div class="chabad-ev" id="chabadEv" hidden></div></div>
-    <div class="top-end"><div class="bsd-chip">בס״ד</div><div class="zman" id="zman" hidden><span>🌅</span><span>סוף זמן ק״ש</span><b id="zmanVal">—</b></div></div>
+    <div class="top-end"><div class="bsd-chip">בס״ד</div><div class="zman" id="zman" hidden><span class="ic"><svg viewBox='0 0 24 24'><circle cx='12' cy='12.5' r='3.6'/><path d='M12 3v2.2M5 7.5l1.6 1.6M19 7.5l-1.6 1.6M3.2 12.5h2.2M18.6 12.5h2.2'/><path d='M3 19.5h18'/></svg></span><span>סוף זמן ק״ש</span><b id="zmanVal">—</b></div></div>
   </div>
   <div class="clock-wrap">
     <div class="rebbe-panel" id="rebbePanelEl" hidden><img id="rebbePanelImg" alt=""></div>
@@ -327,25 +331,25 @@
   </div>
   <div class="omer" id="omer" hidden></div>
   <div class="event" id="event" hidden>
-    <div class="event-chip" id="eventIcon">📱</div>
+    <div class="event-chip" id="eventIcon"></div>
     <div class="event-body"><span class="event-label" id="eventLabel"></span><span class="event-value" id="eventValue"></span></div>
     <div class="event-sub" id="eventSub"></div>
   </div>
-  <section class="msgs" id="msgs" hidden><h2 class="msgs-title">📋 הודעות</h2><ul class="msgs-list" id="msgsList"></ul></section>
-  <div class="hyy-panel" id="hyyPanel" hidden><div class="hyy-head">📖 היום יום · <span id="hyyPanelDate"></span></div><div class="hyy-text" id="hyyPanelText"></div></div>
+  <section class="msgs" id="msgs" hidden><h2 class="msgs-title"><span class="ic"><svg viewBox='0 0 24 24'><rect x='5' y='4' width='14' height='17' rx='2.4'/><rect x='9' y='2.6' width='6' height='3.4' rx='1.2'/><path d='M8.6 11h6.8M8.6 15h4.4'/></svg></span>הודעות</h2><ul class="msgs-list" id="msgsList"></ul></section>
+  <div class="hyy-panel" id="hyyPanel" hidden><div class="hyy-head"><span class="ic"><svg viewBox='0 0 24 24'><path d='M12 6.2C10.2 4.6 6.8 4.6 4 5.3v13.4c2.8-.7 6.2-.7 8 .9 1.8-1.6 5.2-1.6 8-.9V5.3c-2.8-.7-6.2-.7-8 .9Z'/><path d='M12 6.2v13.3'/></svg></span>היום יום · <span id="hyyPanelDate"></span></div><div class="hyy-text" id="hyyPanelText"></div></div>
   <div id="richView" class="rich style-split" hidden>
     <div class="rich-top">
       <div class="rich-top-start"><div class="rich-dow" id="rDow">—</div><div class="rich-hdate" id="rHdate">—</div></div>
-      <div class="rich-top-end"><div class="bsd-chip">בס״ד</div><div class="zman" id="rZman" hidden><span>🌅</span><span>סוף זמן ק״ש</span><b id="rZmanVal">—</b></div></div>
+      <div class="rich-top-end"><div class="bsd-chip">בס״ד</div><div class="zman" id="rZman" hidden><span class="ic"><svg viewBox='0 0 24 24'><circle cx='12' cy='12.5' r='3.6'/><path d='M12 3v2.2M5 7.5l1.6 1.6M19 7.5l-1.6 1.6M3.2 12.5h2.2M18.6 12.5h2.2'/><path d='M3 19.5h18'/></svg></span><span>סוף זמן ק״ש</span><b id="rZmanVal">—</b></div></div>
     </div>
     <div class="rich-clock" id="rClock"><span id="rcH">--</span><span class="colon">:</span><span id="rcM">--</span></div>
     <div class="rich-photo" id="rPhotoWrap"><img id="rPhoto" alt=""><div class="rich-dots" id="rDots"></div></div>
     <div class="rich-event" id="rEvent" hidden>
-      <div class="rich-ev-eyebrow" id="rEvEyebrow">✡️ היום בדברי ימי חב״ד</div>
+      <div class="rich-ev-eyebrow" id="rEvEyebrow"><span class="ic"><svg viewBox='0 0 24 24'><path d='M12 2.6 3.5 17.1h17z'/><path d='M12 21.4 3.5 6.9h17z'/></svg></span>היום בדברי ימי חב״ד</div>
       <div class="rich-ev-title" id="rEvTitle"></div>
       <div class="rich-ev-story" id="rEvStory"></div>
     </div>
-    <div class="rich-hyy" id="rHyy" hidden><div class="rich-hyy-head">📖 היום יום · <span id="rHyyDate"></span></div><div class="rich-hyy-text" id="rHyyText"></div></div>
+    <div class="rich-hyy" id="rHyy" hidden><div class="rich-hyy-head"><span class="ic"><svg viewBox='0 0 24 24'><path d='M12 6.2C10.2 4.6 6.8 4.6 4 5.3v13.4c2.8-.7 6.2-.7 8 .9 1.8-1.6 5.2-1.6 8-.9V5.3c-2.8-.7-6.2-.7-8 .9Z'/><path d='M12 6.2v13.3'/></svg></span>היום יום · <span id="rHyyDate"></span></div><div class="rich-hyy-text" id="rHyyText"></div></div>
   </div>
   <div class="rebbe-bg" id="rebbeBgEl" hidden><img id="rebbeBgImg" alt=""><div class="rebbe-bg-scrim"></div></div>
   <div class="daily-cd" id="dailyCd" hidden></div>
@@ -755,19 +759,32 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function fmtClock(ts){try{var d=new Date(ts);return d.getHours()+":"+pad2(d.getMinutes());}catch(e){return"";}}
   function renderScreenStatus(){var el=$("screenStatus");if(!el)return;var ts=(lastScreen&&lastScreen.ts)||0,online=false;if(lastScreen&&lastScreen.online)online=Math.abs(nowSync()-ts)<90000;if(online){el.textContent="🟢 מחובר";el.style.color="var(--c-green)";}else{el.textContent="🔴 לא מחובר"+(ts?" · נראה "+fmtClock(ts):"");el.style.color="#ff453a";}}
 
+  /* אייקוני SVG מוטבעים (במקום אמוג׳י שיוצא לבן על מסך הקומה). */
+  var ICON={
+    sun:"<svg viewBox='0 0 24 24'><circle cx='12' cy='12.5' r='3.6'/><path d='M12 3v2.2M5 7.5l1.6 1.6M19 7.5l-1.6 1.6M3.2 12.5h2.2M18.6 12.5h2.2'/><path d='M3 19.5h18'/></svg>",
+    book:"<svg viewBox='0 0 24 24'><path d='M12 6.2C10.2 4.6 6.8 4.6 4 5.3v13.4c2.8-.7 6.2-.7 8 .9 1.8-1.6 5.2-1.6 8-.9V5.3c-2.8-.7-6.2-.7-8 .9Z'/><path d='M12 6.2v13.3'/></svg>",
+    star:"<svg viewBox='0 0 24 24'><path d='M12 2.6 3.5 17.1h17z'/><path d='M12 21.4 3.5 6.9h17z'/></svg>",
+    cal:"<svg viewBox='0 0 24 24'><rect x='3.2' y='4.6' width='17.6' height='16' rx='2.4'/><path d='M3.2 9.4h17.6M8 2.6v4M16 2.6v4'/></svg>",
+    phone:"<svg viewBox='0 0 24 24'><rect x='6.5' y='2' width='11' height='20' rx='2.4'/><path d='M10.5 18.4h3'/></svg>",
+    moon:"<svg viewBox='0 0 24 24'><path d='M20 14.4A8 8 0 1 1 9.6 4 6.2 6.2 0 0 0 20 14.4Z'/></svg>",
+    candle:"<svg viewBox='0 0 24 24'><path d='M12 3.2c2.4 2.7 3.8 4.6 3.8 6.8a3.8 3.8 0 0 1-7.6 0c0-1.2.5-2.3 1.5-3.2.2 1.5 1.1 1.9 1.1 1.9'/></svg>"
+  };
+  // משבץ אייקון SVG + טקסט (צומת-טקסט בלבד — בטוח, בלי הזרקת HTML מתוכן).
+  function iconText(el,svg,txt){if(!el)return;el.innerHTML='<span class="ic">'+svg+'</span>';el.appendChild(document.createTextNode(txt));}
+
   function computeEvent(now){
-    if(config.shabbatMode&&isShabbat(now))return{cls:"ev-shabbat",icon:"🕯️",label:"",value:"גוט שבת",sub:"",urgent:false};
+    if(config.shabbatMode&&isShabbat(now))return{cls:"ev-shabbat",icon:"candle",label:"",value:"גוט שבת",sub:"",urgent:false};
     var nowMs=now.getTime();
     if(config.phoneDepositEnabled){var pt=parseHM(config.phoneDepositTime);if(pt){var pT=atToday(now,pt.h,pt.m).getTime(),pLead=pT-PHONE_LEAD_MIN*60000;
-      if(nowMs>=pLead&&nowMs<pT)return{cls:"ev-amber",icon:"📱",label:"הפקדת טלפונים בעוד",value:msToMMSS(pT-nowMs),sub:"עד "+config.phoneDepositTime,urgent:true};
-      if(nowMs>=pT&&nowMs<pT+2*60000)return{cls:"ev-amber",icon:"📱",label:"",value:"הגיע זמן הפקדת הטלפונים",sub:"",urgent:true};}}
+      if(nowMs>=pLead&&nowMs<pT)return{cls:"ev-amber",icon:"phone",label:"הפקדת טלפונים בעוד",value:msToMMSS(pT-nowMs),sub:"עד "+config.phoneDepositTime,urgent:true};
+      if(nowMs>=pT&&nowMs<pT+2*60000)return{cls:"ev-amber",icon:"phone",label:"",value:"הגיע זמן הפקדת הטלפונים",sub:"",urgent:true};}}
     if(config.phoneEveningEnabled){var loe=effectiveLightsOut();if(loe){var lteo=parseHM(loe);if(lteo){var eT=atToday(now,lteo.h,lteo.m).getTime()-10*60000,eLead=eT-PHONE_LEAD_MIN*60000;
-      if(nowMs>=eLead&&nowMs<eT)return{cls:"ev-amber",icon:"📱",label:"הפקדת טלפונים בעוד",value:msToMMSS(eT-nowMs),sub:"עד "+fmtHM(new Date(eT)),urgent:true};
-      if(nowMs>=eT&&nowMs<eT+2*60000)return{cls:"ev-amber",icon:"📱",label:"",value:"הגיע זמן הפקדת הטלפונים",sub:"",urgent:true};}}}
+      if(nowMs>=eLead&&nowMs<eT)return{cls:"ev-amber",icon:"phone",label:"הפקדת טלפונים בעוד",value:msToMMSS(eT-nowMs),sub:"עד "+fmtHM(new Date(eT)),urgent:true};
+      if(nowMs>=eT&&nowMs<eT+2*60000)return{cls:"ev-amber",icon:"phone",label:"",value:"הגיע זמן הפקדת הטלפונים",sub:"",urgent:true};}}}
     var lo=effectiveLightsOut();if(lo){var lt=parseHM(lo);if(lt){var lT=atToday(now,lt.h,lt.m).getTime(),lInfo=atToday(now,LO_INFO_FROM_H,0).getTime(),lLead=lT-LO_LEAD_MIN*60000;
-      if(nowMs>=lLead&&nowMs<lT)return{cls:"ev-indigo",icon:"🌙",label:"כיבוי אורות בעוד",value:msToMMSS(lT-nowMs),sub:"בשעה "+lo,urgent:true};
-      if(nowMs>=lInfo&&nowMs<lLead)return{cls:"ev-indigo",icon:"🌙",label:"כיבוי אורות",value:"בשעה "+lo,sub:"",urgent:false};
-      if(nowMs>=lT&&nowMs<lT+GOODNIGHT_MIN*60000)return{cls:"ev-indigo",icon:"🌙",label:"",value:"לילה טוב",sub:"",urgent:false};}}
+      if(nowMs>=lLead&&nowMs<lT)return{cls:"ev-indigo",icon:"moon",label:"כיבוי אורות בעוד",value:msToMMSS(lT-nowMs),sub:"בשעה "+lo,urgent:true};
+      if(nowMs>=lInfo&&nowMs<lLead)return{cls:"ev-indigo",icon:"moon",label:"כיבוי אורות",value:"בשעה "+lo,sub:"",urgent:false};
+      if(nowMs>=lT&&nowMs<lT+GOODNIGHT_MIN*60000)return{cls:"ev-indigo",icon:"moon",label:"",value:"לילה טוב",sub:"",urgent:false};}}
     return null;
   }
   var DVARS=["--d-bg","--d-text","--d-muted","--d-accent","--d-accent2","--d-clock","--d-glow","--d-secbar","--d-card-bg","--d-card-border","--d-event-color","--d-line","--d-font","--d-font-disp"];
@@ -809,7 +826,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(rz){if(config.ksShow){var ks=sofZmanKS(now);if(ks){document.getElementById("rZmanVal").textContent=fmtHM(ks);rz.hidden=false;}else rz.hidden=true;}else rz.hidden=true;}
     var rh=document.getElementById("rcH"),rm=document.getElementById("rcM");if(rh)rh.textContent=pad2(now.getHours());if(rm)rm.textContent=pad2(now.getMinutes());
     var evs=dayEvents(now),ev=evs.length?evs[0]:null,rev=document.getElementById("rEvent");
-    if(rev){if(ev){document.getElementById("rEvEyebrow").textContent="✡️ היום בדברי ימי חב״ד";document.getElementById("rEvTitle").textContent=ev.t||"";document.getElementById("rEvStory").textContent=ev.s||"";rev.hidden=false;}else{rev.hidden=true;}}
+    if(rev){if(ev){iconText(document.getElementById("rEvEyebrow"),ICON.star,"היום בדברי ימי חב״ד");document.getElementById("rEvTitle").textContent=ev.t||"";document.getElementById("rEvStory").textContent=ev.s||"";rev.hidden=false;}else{rev.hidden=true;}}
     var hy=hayomYomFor(now),rhy=document.getElementById("rHyy");
     if(rhy){if(hy&&hy.s){document.getElementById("rHyyDate").textContent=hebrewDate(now);document.getElementById("rHyyText").textContent=hy.s;rhy.hidden=false;}else rhy.hidden=true;}
     /* גלריית התמונות ב"הכל יחד": קודם כל התמונות שהועלו (board/media), ואם אין — תמונות הרבי כגיבוי. */
@@ -824,10 +841,10 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(elSecFill)elSecFill.style.width=((now.getSeconds()+now.getMilliseconds()/1000)/60*100).toFixed(2)+"%";
     if(fDow)elDow.textContent=fDow.format(now);
     var hd=hebrewDate(now);if(hd)elHdate.textContent=hd;
-    var ce=document.getElementById("chabadEv");if(ce){var cev=todayChabadEvent(now);if(cev){ce.textContent="✡️ "+cev;ce.hidden=false;}else ce.hidden=true;}
+    var ce=document.getElementById("chabadEv");if(ce){var cev=todayChabadEvent(now);if(cev){iconText(ce,ICON.star,cev);ce.hidden=false;}else ce.hidden=true;}
     if(config.ksShow){var ks=sofZmanKS(now);if(ks){elZmanVal.textContent=fmtHM(ks);elZman.hidden=false;}else elZman.hidden=true;}else elZman.hidden=true;
     var ev=computeEvent(now);
-    if(ev){elEvent.className="event "+ev.cls+(ev.urgent?" pulse":"");elEvIcon.textContent=ev.icon;elEvLabel.textContent=ev.label;elEvLabel.hidden=!ev.label;elEvValue.textContent=ev.value;elEvSub.textContent=ev.sub;elEvSub.hidden=!ev.sub;elEvent.hidden=false;}else elEvent.hidden=true;
+    if(ev){elEvent.className="event "+ev.cls+(ev.urgent?" pulse":"");elEvIcon.innerHTML='<span class="ic">'+(ICON[ev.icon]||"")+'</span>';elEvLabel.textContent=ev.label;elEvLabel.hidden=!ev.label;elEvValue.textContent=ev.value;elEvSub.textContent=ev.sub;elEvSub.hidden=!ev.sub;elEvent.hidden=false;}else elEvent.hidden=true;
     var onShab=config.shabbatMode&&isShabbat(now),shEl=document.getElementById("shabbat");
     if(shEl){
       if(onShab){ shEl.hidden=false;
@@ -843,7 +860,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       var showStory=cd&&!onShab&&!config.richMode&&(Math.floor(now.getTime()/1000)%90)<15;
       if(showStory){
         if(csEl.hidden){
-          document.getElementById("csEyebrow").textContent=(cd.hy?"📖 היום יום · ":"📅 היום בדברי ימי חב״ד · ")+hebrewDate(now);
+          iconText(document.getElementById("csEyebrow"),cd.hy?ICON.book:ICON.cal,(cd.hy?"היום יום · ":"היום בדברי ימי חב״ד · ")+hebrewDate(now));
           document.getElementById("csTitle").textContent=cd.t;
           document.getElementById("csStory").textContent=cd.s;csEl.classList.toggle("hy",!!cd.hy);
           var csp=document.getElementById("csPhoto"),cspw=document.getElementById("csPhotoWrap");
