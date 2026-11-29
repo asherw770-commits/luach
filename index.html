@@ -544,6 +544,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
 <script src="rebbe-4.js"></script>
 <script src="rebbe-5.js"></script>
 <script src="rebbe-6.js"></script>
+<script src="tzadikim.js"></script>
 <script>if("serviceWorker" in navigator&&!/[?&]preview=1/.test(location.search)){window.addEventListener("load",function(){
   navigator.serviceWorker.register("sw.js").then(function(reg){try{reg.update();}catch(e){}setInterval(function(){try{reg.update();}catch(e){}},1800000);}).catch(function(){});
   var _reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_reloaded)return;_reloaded=true;location.reload();});
@@ -602,13 +603,14 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function hebParts(d){if(!fHeParts)return null;var day=0,mon="",p=fHeParts.formatToParts(d);for(var i=0;i<p.length;i++){if(p[i].type==="day")day=parseInt(p[i].value,10);else if(p[i].type==="month")mon=p[i].value;}return day?{day:day,mon:mon}:null;}
   var REBBE_B=(window.REBBE_B64&&window.REBBE_B64[0])||"https://static.wixstatic.com/media/622c32_b667863f2f6c4a1faf9301b5f5e6d56a~mv2_d_3497_2359_s_2.jpg/v1/fit/w_1000,h_1000,q_90/img.jpg";
   var REBBE_T="https://static.wixstatic.com/media/622c32_e074ac6da7784e48b93ea76a610c23a6~mv2_d_3501_2326_s_2.jpg/v1/fit/w_1000,h_1000,q_90/img.jpg";
-  var P_ZEKAN="https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Schneur_Zalman_of_Liadi.jpg/500px-Schneur_Zalman_of_Liadi.jpg";
-  var P_TZEMACH="https://upload.wikimedia.org/wikipedia/commons/d/dc/%D7%94%D7%90%D7%93%D7%9E%D7%95%22%D7%A8_%D7%94%D7%A6%D7%9E%D7%97-%D7%A6%D7%93%D7%A7_%D7%9E%D7%9C%D7%99%D7%95%D7%91%D7%90%D7%95%D7%95%D7%99%D7%98%D7%A9.jpg";
-  var P_MAHARASH="https://upload.wikimedia.org/wikipedia/commons/4/41/Stamp_of_Rabbi_Shmuel_Schneerson.jpg";
-  var P_RASHAB="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/The_Rebbe_Rashab_%28Original_Passport_Picture%29.jpg/500px-The_Rebbe_Rashab_%28Original_Passport_Picture%29.jpg";
-  var P_RAYATZ="https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Frierdiger_Rebbe.tif/lossy-page1-500px-Frierdiger_Rebbe.tif.jpg";
-  var P_REBETZIN="https://upload.wikimedia.org/wikipedia/en/b/b3/Chaya_Mushka_Schneerson.jpg";
-  var P_LEVIK="https://upload.wikimedia.org/wikipedia/en/0/01/Rebbi_Levi_Yitzchak_Schneerson.jpg";
+  var _PB=(window.P_B64||{});
+  var P_ZEKAN=_PB.zekan||"https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Schneur_Zalman_of_Liadi.jpg/500px-Schneur_Zalman_of_Liadi.jpg";
+  var P_TZEMACH=_PB.tzemach||"https://upload.wikimedia.org/wikipedia/commons/d/dc/%D7%94%D7%90%D7%93%D7%9E%D7%95%22%D7%A8_%D7%94%D7%A6%D7%9E%D7%97-%D7%A6%D7%93%D7%A7_%D7%9E%D7%9C%D7%99%D7%95%D7%91%D7%90%D7%95%D7%95%D7%99%D7%98%D7%A9.jpg";
+  var P_MAHARASH=_PB.maharash||"https://upload.wikimedia.org/wikipedia/commons/4/41/Stamp_of_Rabbi_Shmuel_Schneerson.jpg";
+  var P_RASHAB=_PB.rashab||"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/The_Rebbe_Rashab_%28Original_Passport_Picture%29.jpg/500px-The_Rebbe_Rashab_%28Original_Passport_Picture%29.jpg";
+  var P_RAYATZ=_PB.rayatz||"https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Frierdiger_Rebbe.tif/lossy-page1-500px-Frierdiger_Rebbe.tif.jpg";
+  var P_REBETZIN=_PB.rebetzin||"https://upload.wikimedia.org/wikipedia/en/b/b3/Chaya_Mushka_Schneerson.jpg";
+  var P_LEVIK=_PB.levik||"https://upload.wikimedia.org/wikipedia/en/0/01/Rebbi_Levi_Yitzchak_Schneerson.jpg";
   var CHABAD_DAYS={
     "Tishri-3":[{t:"ג׳ תשרי · הסתלקות הרבנית דבורה לאה",s:"בג׳ תשרי תקנ״ג (1792) נסתלקה הרבנית דבורה לאה, בתו של אדמו״ר הזקן ואם הצמח צדק. לפי המסופר, בהרגישה שנגזרה גזֵרה על אביה כינסה שלושה מזקני החסידים כבית-דין והכריזה שהיא מוסרת את נפשה תמורת חיי אביה, וביקשה ממנו לגדל את בנה הקטן מנחם מענדל. היא נפטרה זמן קצר לאחר מכן בגיל צעיר, ואדמו״ר הזקן גידל וחינך בעצמו את נכדו — לימים ה'צמח צדק'.",p:""}],
     "Tishri-6":[{t:"ו׳ תשרי · יארצייט הרבנית חנה",s:"יומא דהילולא של הרבנית חנה שניאורסאהן, אמו של הרבי מליובאוויטש, בשנת תשכ״ה (1964). עמדה לימין בעלה הרב לוי יצחק בגלותו ברוסיה, ומסרה נפשה על שמירת היהדות.",p:""}],
