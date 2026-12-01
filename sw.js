@@ -1,6 +1,6 @@
 /* לוח הקומה — Service Worker: מאפשר ללוח לעבוד גם בלי אינטרנט (תצוגה, תאריכים, זמנים, היום יום).
    השעון/התאריך/הזמנים/היום יום מחושבים במכשיר, וכל נתוני היום-יום נמצאים ב-hayomyom.js — הכל נשמר במטמון. */
-var CACHE = "luach-v32";
+var CACHE = "luach-v33";
 var CORE = [
   "./",
   "index.html",
@@ -10,6 +10,7 @@ var CORE = [
   "rebbe-4.js",
   "rebbe-5.js",
   "rebbe-6.js",
+  "rebbe-more.js",
   "tzadikim.js",
   "manifest.webmanifest",
   "apple-touch-icon.png",
