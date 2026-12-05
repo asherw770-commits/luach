@@ -746,10 +746,12 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function dayEvents(d){var p=hebParts(d);if(!p)return [];var v=CHABAD_DAYS[p.mon+"-"+p.day];if(!v)return [];return Array.isArray(v)?v:[v];}
   function getChabadDay(d){var e=dayEvents(d);return e.length?e[0]:null;}
   function todayChabadEvent(d){var e=dayEvents(d);if(!e.length)return "";return e[0].t+(e.length>1?" +"+(e.length-1):"");}
+  /* בימי החנוכה (כ"ה כסלו–ג' טבת) לא מציגים "היום בדברי ימי חב״ד" בתצוגה — לפי בקשת המשתמש */
+  function isChanukah(d){var p=hebParts(d);if(!p)return false;return /^(Kislev-(25|26|27|28|29|30)|Tevet-[123])$/.test(p.mon+"-"+p.day);}
   /* ===== היום יום — מפתח "MonthEng-Day" (כמו CHABAD_DAYS). יוזן מהספר שהמשתמש יעלה. ===== */
   var HAYOMYOM=(typeof window!=="undefined"&&window.HAYOMYOM)||{};
   function hayomYomFor(d){var p=hebParts(d);if(!p)return null;var v=HAYOMYOM[p.mon+"-"+p.day];return v?{t:"היום יום",s:v,p:"",hy:true}:null;}
-  function storyCards(d){var out=dayEvents(d).slice();if(config.hyyMode==="rotate"){var hy=hayomYomFor(d);if(hy)out.push(hy);}return out;}
+  function storyCards(d){var out=isChanukah(d)?[]:dayEvents(d).slice();if(config.hyyMode==="rotate"){var hy=hayomYomFor(d);if(hy)out.push(hy);}return out;}
   /* ===== ספירת העומר ===== */
   function omerDay(d){var p=hebParts(d);if(!p)return 0;var n=0;if(p.mon==="Nisan"&&p.day>=16)n=p.day-15;else if(p.mon==="Iyar")n=15+p.day;else if(p.mon==="Sivan"&&p.day<=5)n=44+p.day;return (n>=1&&n<=49)?n:0;}
   function omerNusach(n){
@@ -866,7 +868,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     var rz=document.getElementById("rZman");
     if(rz){if(config.ksShow){var ks=sofZmanKS(now);if(ks){document.getElementById("rZmanVal").textContent=fmtHM(ks);rz.hidden=false;}else rz.hidden=true;}else rz.hidden=true;}
     var rh=document.getElementById("rcH"),rm=document.getElementById("rcM");if(rh)rh.textContent=pad2(now.getHours());if(rm)rm.textContent=pad2(now.getMinutes());
-    var evs=dayEvents(now),ev=evs.length?evs[0]:null,rev=document.getElementById("rEvent");
+    var evs=dayEvents(now),ev=(evs.length&&!isChanukah(now))?evs[0]:null,rev=document.getElementById("rEvent");
     if(rev){if(ev){iconText(document.getElementById("rEvEyebrow"),ICON.star,"היום בדברי ימי חב״ד");document.getElementById("rEvTitle").textContent=ev.t||"";document.getElementById("rEvStory").textContent=ev.s||"";rev.hidden=false;}else{rev.hidden=true;}}
     var hy=hayomYomFor(now),rhy=document.getElementById("rHyy");
     if(rhy){if(hy&&hy.s){document.getElementById("rHyyDate").textContent=hebrewDate(now);document.getElementById("rHyyText").textContent=hy.s;rhy.hidden=false;}else rhy.hidden=true;}
@@ -882,7 +884,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(elSecFill)elSecFill.style.width=((now.getSeconds()+now.getMilliseconds()/1000)/60*100).toFixed(2)+"%";
     if(fDow)elDow.textContent=fDow.format(now);
     var hd=hebrewDate(now);if(hd)elHdate.textContent=hd;
-    var ce=document.getElementById("chabadEv");if(ce){var cev=todayChabadEvent(now);if(cev){iconText(ce,ICON.star,cev);ce.hidden=false;}else ce.hidden=true;}
+    var ce=document.getElementById("chabadEv");if(ce){var cev=isChanukah(now)?"":todayChabadEvent(now);if(cev){iconText(ce,ICON.star,cev);ce.hidden=false;}else ce.hidden=true;}
     if(config.ksShow){var ks=sofZmanKS(now);if(ks){elZmanVal.textContent=fmtHM(ks);elZman.hidden=false;}else elZman.hidden=true;}else elZman.hidden=true;
     var ev=computeEvent(now);
     if(ev){elEvent.className="event "+ev.cls+(ev.urgent?" pulse":"");elEvIcon.innerHTML='<span class="ic">'+(ICON[ev.icon]||"")+'</span>';elEvLabel.textContent=ev.label;elEvLabel.hidden=!ev.label;elEvValue.textContent=ev.value;elEvSub.textContent=ev.sub;elEvSub.hidden=!ev.sub;elEvent.hidden=false;}else elEvent.hidden=true;
