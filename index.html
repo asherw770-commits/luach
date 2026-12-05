@@ -573,6 +573,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
 <script src="rebbe-g7.js"></script>
 <script src="rebbe-g8.js"></script>
 <script src="rebbe-g9.js"></script>
+<script src="rebbe-chanukah.js"></script>
 <script src="tzadikim.js"></script>
 <script>if("serviceWorker" in navigator&&!/[?&]preview=1/.test(location.search)){window.addEventListener("load",function(){
   navigator.serviceWorker.register("sw.js").then(function(reg){try{reg.update();}catch(e){}setInterval(function(){try{reg.update();}catch(e){}},1800000);}).catch(function(){});
@@ -777,6 +778,8 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   /* תמונות הרבי (RebbeDrive) לפאנל היומי — אותן תמונות איכותיות של מסך שבת */
   var REBBE_PHOTOS=SHABBAT_PHOTOS.slice();
   var REBBE_DATED={}; /* "Heshvan-20":"url" — תמונה לתאריך מסוים (ריק כרגע; מתמלא בהמשך) */
+  /* תמונת הרבי מחנוכה — מוצגת בכל 8 ימי החנוכה (כ"ה כסלו עד ב'/ג' טבת), ללא תלות ברשימת ההסתרה */
+  if(window.REBBE_CHANUKAH){["Kislev-25","Kislev-26","Kislev-27","Kislev-28","Kislev-29","Kislev-30","Tevet-1","Tevet-2","Tevet-3"].forEach(function(k){REBBE_DATED[k]=window.REBBE_CHANUKAH;});}
   function rebbeHiddenArr(){return String(config.rebbeHide||"").split(",").map(function(x){return parseInt(x,10);}).filter(function(x){return !isNaN(x);});}
   function rebbeActivePhotos(){var hid=rebbeHiddenArr();var act=[];for(var i=0;i<REBBE_PHOTOS.length;i++){if(hid.indexOf(i)<0)act.push(REBBE_PHOTOS[i]);}return act.length?act:REBBE_PHOTOS.slice();}
   function rebbePhotoFor(d){
