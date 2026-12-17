@@ -1139,24 +1139,52 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     }catch(e){cb(file);}
   }
   function blobToDataURL(blob,cb,err){try{var fr=new FileReader();fr.onload=function(){cb(fr.result);};fr.onerror=function(){(err||function(){})();};fr.readAsDataURL(blob);}catch(e){(err||function(){})();}}
+  /* העלאה ל-Cloudinary. קבצים קטנים — בבת אחת. סרטונים גדולים — בחלקים (chunked),
+     כדי לעקוף את תקרת ההעלאה-בבת-אחת של התוכנית החינמית (~100MB). */
   function cloudUpload(file,onProg,onDone,onErr){
-    try{
-      var mb=file&&file.size?Math.round(file.size/1048576):0;
-      var xhr=new XMLHttpRequest();
-      xhr.open("POST","https://api.cloudinary.com/v1_1/"+MEDIA_UPLOAD.cloud+"/auto/upload");
-      xhr.timeout=600000; /* 10 דק' לקבצים כבדים ברשת איטית */
-      if(xhr.upload)xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(Math.round(e.loaded/e.total*100));};
-      xhr.onload=function(){
-        var r=null;try{r=JSON.parse(xhr.responseText);}catch(e){}
-        if(r&&r.secure_url){onDone(r.secure_url,r.resource_type);return;}
-        if(r&&r.error&&r.error.message){onErr("Cloudinary: "+r.error.message+(mb?" ("+mb+"MB)":""));return;}
-        onErr("השרת החזיר קוד "+xhr.status+(mb?" · קובץ "+mb+"MB":""));
-      };
-      xhr.onerror=function(){onErr("החיבור ל-api.cloudinary.com נחסם — צריך לאשר אותו ברימון (הרשימה הלבנה)");};
-      xhr.ontimeout=function(){onErr("ההעלאה נתקעה — הקובץ כנראה כבד מדי"+(mb?" ("+mb+"MB)":"")+" או שהרשת איטית");};
-      var fd=new FormData();fd.append("file",file);fd.append("upload_preset",MEDIA_UPLOAD.preset);
-      xhr.send(fd);
-    }catch(e){onErr((e&&e.message)||"שגיאה לא ידועה");}
+    var CHUNK=6*1048576; /* 6MB לחלק (מעל המינימום של Cloudinary) */
+    var total=(file&&file.size)||0,mb=Math.round(total/1048576);
+    var url="https://api.cloudinary.com/v1_1/"+MEDIA_UPLOAD.cloud+"/auto/upload";
+    function parse(x){var r=null;try{r=JSON.parse(x.responseText);}catch(e){}return r;}
+    function fail(x){var r=parse(x);return (r&&r.error&&r.error.message)?("Cloudinary: "+r.error.message+(mb?" ("+mb+"MB)":"")):("השרת החזיר קוד "+x.status+(mb?" · "+mb+"MB":""));}
+    /* קובץ קטן — העלאה רגילה */
+    if(total<=CHUNK){
+      try{
+        var xhr=new XMLHttpRequest();
+        xhr.open("POST",url);xhr.timeout=600000;
+        if(xhr.upload)xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(Math.round(e.loaded/e.total*100));};
+        xhr.onload=function(){var r=parse(xhr);if(r&&r.secure_url)onDone(r.secure_url,r.resource_type);else onErr(fail(xhr));};
+        xhr.onerror=function(){onErr("החיבור ל-api.cloudinary.com נחסם — צריך לאשר אותו ברימון (הרשימה הלבנה)");};
+        xhr.ontimeout=function(){onErr("ההעלאה נתקעה — הקובץ כבד מדי"+(mb?" ("+mb+"MB)":"")+" או שהרשת איטית");};
+        var fd=new FormData();fd.append("file",file);fd.append("upload_preset",MEDIA_UPLOAD.preset);
+        xhr.send(fd);
+      }catch(e){onErr((e&&e.message)||"שגיאה לא ידועה");}
+      return;
+    }
+    /* קובץ גדול — העלאה בחלקים */
+    var uid="luach"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),start=0;
+    function sendChunk(){
+      var end=Math.min(start+CHUNK,total),blob=file.slice(start,end),isLast=(end>=total);
+      try{
+        var xhr=new XMLHttpRequest();
+        xhr.open("POST",url);xhr.timeout=600000;
+        xhr.setRequestHeader("X-Unique-Upload-Id",uid);
+        xhr.setRequestHeader("Content-Range","bytes "+start+"-"+(end-1)+"/"+total);
+        if(xhr.upload)xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(Math.min(99,Math.round((start+e.loaded)/total*100)));};
+        xhr.onload=function(){
+          if(xhr.status>=200&&xhr.status<300){
+            if(isLast){var r=parse(xhr);if(r&&r.secure_url)onDone(r.secure_url,r.resource_type);else onErr(fail(xhr));}
+            else{start=end;sendChunk();}
+          }else onErr(fail(xhr));
+        };
+        xhr.onerror=function(){onErr("החיבור ל-api.cloudinary.com נחסם — צריך לאשר אותו ברימון (הרשימה הלבנה)");};
+        xhr.ontimeout=function(){onErr("ההעלאה נתקעה — סרטון כבד מאוד"+(mb?" ("+mb+"MB)":"")+" או רשת איטית");};
+        var fd=new FormData();fd.append("file",blob);fd.append("upload_preset",MEDIA_UPLOAD.preset);
+        xhr.send(fd);
+      }catch(e){onErr((e&&e.message)||"שגיאה לא ידועה");}
+    }
+    if(onProg)onProg(0);
+    sendChunk();
   }
   function uploadMedia(files){
     if(!files||!files.length)return;
