@@ -23,6 +23,8 @@ var CORE = [
   "rebbe-chanukah.js",
   "tzadikim.js",
   "video.js",
+  "prizes-1.js",
+  "prizes-2.js",
   "raffle.js",
   "manifest.webmanifest",
   "apple-touch-icon.png",

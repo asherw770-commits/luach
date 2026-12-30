@@ -10,9 +10,9 @@
   var ART={
     klik:{c:"#2f55ff",f:"#fff",s:'<path d="M62 34h116l8 122H54z" fill="#2f55ff"/><path d="M62 34h116l1 14H61z" fill="#1c35b8"/><path d="M55 144h130l1 12H54z" fill="#1c35b8"/><path d="M70 34l-6 122h22l4-122z" fill="#fff" opacity=".18"/><circle cx="120" cy="92" r="34" fill="#ffd23f"/><g fill="#6b3416"><rect x="99" y="76" width="24" height="18" rx="7" transform="rotate(-14 111 85)"/><rect x="119" y="90" width="24" height="18" rx="7" transform="rotate(12 131 99)"/></g><g fill="#6b3416"><rect x="28" y="150" width="38" height="28" rx="11" transform="rotate(-10 47 164)"/><rect x="74" y="158" width="38" height="28" rx="11"/><rect x="122" y="156" width="38" height="28" rx="11" transform="rotate(8 141 170)"/><rect x="172" y="150" width="38" height="28" rx="11" transform="rotate(-6 191 164)"/></g><g fill="#a8643a"><rect x="35" y="154" width="18" height="5" rx="2.5" transform="rotate(-10 47 164)"/><rect x="81" y="163" width="18" height="5" rx="2.5"/><rect x="130" y="161" width="18" height="5" rx="2.5" transform="rotate(8 141 170)"/><rect x="179" y="155" width="18" height="5" rx="2.5" transform="rotate(-6 191 164)"/></g>'},
     can:{c:"#ff8a00",f:"#20102e",s:'<path d="M80 34q40-12 80 0l8 18v104l-9 16q-39 12-78 0l-9-16V52z" fill="#ff8a00"/><path d="M80 34q40-12 80 0l8 18q-48 13-96 0z" fill="#d5d9e2"/><ellipse cx="120" cy="32" rx="39" ry="8" fill="#f1f3f7"/><path d="M110 30h20v5h-20z" fill="#9aa2b1"/><path d="M72 156q48 13 96 0l-9 16q-39 12-78 0z" fill="#d5d9e2"/><path d="M82 56v98l12 3V59z" fill="#fff" opacity=".35"/><path d="M156 55v100l12-3V52z" fill="#c25500" opacity=".5"/><circle cx="122" cy="106" r="32" fill="#fff"/><circle cx="122" cy="106" r="28" fill="#ff8a00"/><g stroke="#fff" stroke-width="3.5"><path d="M122 80v52M96 106h52M104 88l36 36M140 88l-36 36"/></g><path d="M140 78q18-20 32-8-10 18-32 8z" fill="#1f9d4d"/>'},
-    bar:{c:"#d81e3a",f:"#fff",s:'<g transform="rotate(-12 120 104)"><rect x="20" y="72" width="118" height="64" rx="5" fill="#5b2a12"/><path d="M20 90h118M20 104h118M20 118h118" stroke="#e2b277" stroke-width="7"/><path d="M20 77q0-5 5-5h113v9H20z" fill="#7a3c1b"/><path d="M112 66l12 9-10 10 12 10-12 10 12 10-10 10 10 11 92 0V66z" fill="#d81e3a"/><path d="M206 66l12 6-8 9 8 9-8 9 8 9-8 9 8 9-8 7-4 3z" fill="#9d1026"/><path d="M118 72h88v10h-88z" fill="#fff" opacity=".28"/><circle cx="165" cy="102" r="20" fill="#fff"/><path d="M165 89v13l9 6" stroke="#d81e3a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'},
-    folded:{c:"#7a34c4",f:"#fff",s:'<g transform="rotate(-9 120 104)"><rect x="30" y="58" width="180" height="92" rx="30" fill="#5a2a12"/><g fill="none" stroke-linecap="round" stroke-width="8"><path d="M46 78q18-14 36 0t36 0 36 0 38 0" stroke="#8a4a24"/><path d="M42 96q18-14 36 0t36 0 36 0 48 0" stroke="#a9653a"/><path d="M42 114q18-14 36 0t36 0 36 0 48 0" stroke="#8a4a24"/><path d="M48 132q18-14 36 0t36 0 36 0 34 0" stroke="#a9653a"/></g><path d="M150 50h52q18 0 18 18v72q0 18-18 18h-52l10-14-10-14 10-13-10-13 10-13-10-14z" fill="#7a34c4"/><path d="M160 58h42q10 0 10 10v4h-50z" fill="#fff" opacity=".3"/></g><g fill="#7a3c1b"><rect x="34" y="166" width="18" height="6" rx="3" transform="rotate(14 43 169)"/><rect x="66" y="176" width="14" height="5" rx="2.5"/><rect x="96" y="170" width="16" height="6" rx="3" transform="rotate(-12 104 173)"/></g>'},
-    fingers:{c:"#007d76",f:"#fff",s:'<g transform="rotate(-8 120 100)"><g fill="#6b3416"><rect x="44" y="30" width="34" height="126" rx="9"/><rect x="82" y="30" width="34" height="126" rx="9"/><rect x="120" y="30" width="34" height="126" rx="9"/><rect x="164" y="22" width="34" height="126" rx="9" transform="rotate(9 181 85)"/></g><g fill="#a8643a"><rect x="50" y="36" width="8" height="60" rx="4"/><rect x="88" y="36" width="8" height="60" rx="4"/><rect x="126" y="36" width="8" height="60" rx="4"/><rect x="171" y="28" width="8" height="60" rx="4" transform="rotate(9 181 85)"/></g><path d="M36 100l12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 18 8v66q0 8-8 8H44q-8 0-8-8z" fill="#007d76"/><path d="M36 122h126v24H36z" fill="#ffe14d"/><path d="M36 160h126v6q0 8-8 8H44q-8 0-8-8z" fill="#00544f"/></g>'},
+    bar:{c:"#f5c400",f:"#241203",s:'<g transform="rotate(-12 120 104)"><rect x="20" y="72" width="118" height="64" rx="5" fill="#5b2a12"/><path d="M20 90h118M20 104h118M20 118h118" stroke="#e2b277" stroke-width="7"/><path d="M20 77q0-5 5-5h113v9H20z" fill="#7a3c1b"/><path d="M112 66l12 9-10 10 12 10-12 10 12 10-10 10 10 11 92 0V66z" fill="#d81e3a"/><path d="M206 66l12 6-8 9 8 9-8 9 8 9-8 9 8 9-8 7-4 3z" fill="#9d1026"/><path d="M118 72h88v10h-88z" fill="#fff" opacity=".28"/><circle cx="165" cy="102" r="20" fill="#fff"/><path d="M165 89v13l9 6" stroke="#d81e3a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'},
+    folded:{c:"#6b3d1f",f:"#fff",s:'<g transform="rotate(-9 120 104)"><rect x="30" y="58" width="180" height="92" rx="30" fill="#5a2a12"/><g fill="none" stroke-linecap="round" stroke-width="8"><path d="M46 78q18-14 36 0t36 0 36 0 38 0" stroke="#8a4a24"/><path d="M42 96q18-14 36 0t36 0 36 0 48 0" stroke="#a9653a"/><path d="M42 114q18-14 36 0t36 0 36 0 48 0" stroke="#8a4a24"/><path d="M48 132q18-14 36 0t36 0 36 0 34 0" stroke="#a9653a"/></g><path d="M150 50h52q18 0 18 18v72q0 18-18 18h-52l10-14-10-14 10-13-10-13 10-13-10-14z" fill="#7a34c4"/><path d="M160 58h42q10 0 10 10v4h-50z" fill="#fff" opacity=".3"/></g><g fill="#7a3c1b"><rect x="34" y="166" width="18" height="6" rx="3" transform="rotate(14 43 169)"/><rect x="66" y="176" width="14" height="5" rx="2.5"/><rect x="96" y="170" width="16" height="6" rx="3" transform="rotate(-12 104 173)"/></g>'},
+    fingers:{c:"#d3131f",f:"#fff",s:'<g transform="rotate(-8 120 100)"><g fill="#6b3416"><rect x="44" y="30" width="34" height="126" rx="9"/><rect x="82" y="30" width="34" height="126" rx="9"/><rect x="120" y="30" width="34" height="126" rx="9"/><rect x="164" y="22" width="34" height="126" rx="9" transform="rotate(9 181 85)"/></g><g fill="#a8643a"><rect x="50" y="36" width="8" height="60" rx="4"/><rect x="88" y="36" width="8" height="60" rx="4"/><rect x="126" y="36" width="8" height="60" rx="4"/><rect x="171" y="28" width="8" height="60" rx="4" transform="rotate(9 181 85)"/></g><path d="M36 100l12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 18 8v66q0 8-8 8H44q-8 0-8-8z" fill="#007d76"/><path d="M36 122h126v24H36z" fill="#ffe14d"/><path d="M36 160h126v6q0 8-8 8H44q-8 0-8-8z" fill="#00544f"/></g>'},
     gift:{c:"#b3206f",f:"#fff",s:'<rect x="52" y="82" width="136" height="92" rx="8" fill="#b3206f"/><rect x="42" y="60" width="156" height="32" rx="7" fill="#d93a8c"/><path d="M106 60h28v114h-28z" fill="#ffd23f"/><path d="M120 60q-46-2-44-26 6-18 26-6 14 10 18 32zM120 60q46-2 44-26-6-18-26-6-14 10-18 32z" fill="none" stroke="#ffd23f" stroke-width="12" stroke-linejoin="round"/>'}
   };
   function artFor(n){n=n||"";
@@ -22,33 +22,43 @@
     if(/מקופלת/.test(n))return "folded";
     if(/כי?פ\s?כי?ף|כיף\s?כף|כיפכיף/.test(n))return "fingers";
     return "gift";}
-  function svg(key){return '<svg viewBox="0 0 240 200" aria-hidden="true">'+(ART[key]||ART.gift).s+'</svg>';}
+  function svg(key){var ph=(window.LUACH_PRIZE_PHOTOS||{})[key];
+    if(ph)return '<svg class="ph" viewBox="0 0 240 200" aria-hidden="true"><image href="'+ph+'" x="2" y="2" width="236" height="196"/></svg>';
+    return '<svg viewBox="0 0 240 200" aria-hidden="true">'+(ART[key]||ART.gift).s+'</svg>';}
   var DEF_PRIZES=["קליק","פחית פנטה","פסק זמן","מקופלת","כיף כף"];
-  function newSetup(){return {names:"",pace:"normal",sound:true,prizes:DEF_PRIZES.map(function(n,i){return {id:"p"+i,name:n,qty:0};})};}
+  /* פרס גדול (קליק, פחית): אחד על כל 3 שמות, בעיגול למעלה */
+  var PER=3;
+  function isBig(n){var a=artFor(n);return a==="klik"||a==="can";}
+  function newSetup(){return {names:"",pace:"normal",sound:true,prizes:DEF_PRIZES.map(function(n,i){return {id:"p"+i,name:n,qty:0,big:isBig(n)};})};}
   function normSetup(s){var d=newSetup();if(!s||typeof s!=="object")return d;
     return {names:String(s.names||""),pace:PACE[s.pace]?s.pace:"normal",sound:s.sound!==false,
-      prizes:s.noPrizes?[]:(Array.isArray(s.prizes)?s.prizes.filter(function(p){return p&&typeof p.name==="string";}).map(function(p,i){return {id:p.id||("p"+i),name:p.name,qty:Math.max(0,p.qty|0)};}):d.prizes)};}
+      prizes:s.noPrizes?[]:(Array.isArray(s.prizes)?s.prizes.filter(function(p){return p&&typeof p.name==="string";}).map(function(p,i){return {id:p.id||("p"+i),name:p.name,qty:Math.max(0,p.qty|0),big:typeof p.big==="boolean"?p.big:isBig(p.name)};}):d.prizes)};}
 
   /* ===== רשימה והגרלה ===== */
   function parseNames(text){
     var lines=String(text||"").split(/\r?\n/);
     if(lines.filter(function(l){return l.trim();}).length===1&&/[,;،]/.test(text))lines=text.split(/[,;،]/);
+    /* שמות באותה שורה עם מקף ורווחים ביניהם: "כהן משה - לוי דוד". מקף בלי רווחים (כהן-לוי) נשאר חלק מהשם */
+    lines=[].concat.apply([],lines.map(function(l){return l.split(/\s+[-–—־]+(?=\s|$)|^\s*[-–—־]+\s/);}));
     return lines.map(function(l){
-      return l.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/^[\s\-–—•·*●▪✓✔.]+/,"").replace(/^\(?\d{1,3}\s*[.)\-–:]\s*/,"").replace(/^\d{1,3}\s+(?=\D)/,"").replace(/[\s*,;.]+$/,"").replace(/\s+/g," ").trim().slice(0,40);
-    }).filter(Boolean);
+      return String(l||"").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/^[\s\-–—•·*●▪✓✔.]+/,"").replace(/^\(?\d{1,3}\s*[.)\-–:]\s*/,"").replace(/^\d{1,3}\s+(?=\D)/,"").replace(/[\s*,;.]+$/,"").replace(/\s+/g," ").trim().slice(0,40);
+    }).filter(function(l){return l&&!/^\d+$/.test(l);});
   }
   function dupes(names){var seen={},d=[];names.forEach(function(n){if(seen["$"+n]===1)d.push(n);seen["$"+n]=(seen["$"+n]||0)+1;});return d;}
   function rnd(n){ /* מספר אקראי הוגן 0..n-1 */
     if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
     return Math.floor(Math.random()*n);}
   function stockOf(prizes){var sum=0;for(var i=0;i<prizes.length;i++){if(!prizes[i].qty)return Infinity;sum+=prizes[i].qty;}return sum;}
-  /* מחזיר לכל שם מספר פרס. כמות 0 = ללא הגבלה. סדר החלוקה אקראי, כדי שמלאי מוגבל לא יתחשב במקום ברשימה */
+  /* כמה שמות מקבלים פרס גדול. אם יש רק סוג אחד של פרסים, כולם מקבלים ממנו */
+  function bigCount(n,prizes){var b=prizes.filter(function(p){return p.big;}).length;return !b?0:b===prizes.length?n:Math.ceil(n/PER);}
+  /* מחזיר לכל שם מספר פרס. כמות 0 = ללא הגבלה. סדר השמות מעורבב, כך שלכולם אותו סיכוי לפרס גדול */
   function draw(count,prizes){
-    var left=prizes.map(function(p){return p.qty||Infinity;}),order=[],res=new Array(count),i,j,t;
+    var left=prizes.map(function(p){return p.qty||Infinity;}),order=[],res=new Array(count),nb=bigCount(count,prizes),i,j,t;
     for(i=0;i<count;i++)order.push(i);
     for(i=count-1;i>0;i--){j=rnd(i+1);t=order[i];order[i]=order[j];order[j]=t;}
-    order.forEach(function(who){var av=[];left.forEach(function(l,k){if(l>0)av.push(k);});var k=av[rnd(av.length)];left[k]--;res[who]=k;});
+    order.forEach(function(who,at){var av=[];left.forEach(function(l,k){if(l>0&&!!prizes[k].big===(at<nb))av.push(k);});var k=av[rnd(av.length)];left[k]--;res[who]=k;});
     return res;}
+  function listNames(ps){var a=ps.map(function(p){return p.name.trim();});return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" או "+a[a.length-1];}
 
   /* ===== זמנים ===== */
   function itemMs(){return PACE[show.pace]||PACE.normal;}
@@ -87,6 +97,8 @@
 .rf-tkh{display:flex;justify-content:space-between;font-weight:700;font-size:2.7vmin;padding:0 .6vmin 1.6vmin;border-bottom:.35vmin dashed rgba(32,16,46,.35);margin-bottom:1.8vmin}\
 .rf-win{position:relative;flex:1;min-height:0;border-radius:1.8vmin;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;gap:2vmin;padding:1vmin 3vmin}\
 .rf-win svg{height:33vmin;flex:none;width:38vmin}\
+.rf-line svg.ph,.rf-win svg.ph{filter:drop-shadow(0 1vmin 1.2vmin rgba(0,0,0,.35))}\
+.rf-win svg.ph{height:36vmin;width:43vmin}\
 .rf.won .rf-win svg{animation:rfpop .7s cubic-bezier(.2,1.9,.4,1)}\
 @keyframes rfpop{0%{transform:scale(1)}35%{transform:scale(1.25) rotate(-7deg)}100%{transform:none}}\
 .rf-pn{font-weight:800;line-height:1.1;flex:1;min-width:0;text-align:center;overflow-wrap:break-word}\
@@ -234,7 +246,9 @@
     if(!n)return "הדבק קודם את רשימת השמות";
     if(n>MAX_NAMES)return "אפשר עד "+MAX_NAMES+" שמות בהגרלה אחת";
     if(!pr.length)return "הוסף לפחות פרס אחד";
-    var st=stockOf(pr);if(st<n)return "יש "+st+" פרסים ל-"+n+" שמות. הוסף כמות, או השאר פרס אחד ללא הגבלה";
+    var nb=bigCount(n,pr),B=pr.filter(function(p){return p.big;}),S=pr.filter(function(p){return !p.big;});
+    if(nb&&stockOf(B)<nb)return "צריך "+nb+" פרסים גדולים ("+listNames(B)+") ויש "+stockOf(B)+". הגדל כמות או השאר ריק";
+    if(n-nb&&stockOf(S)<n-nb)return "צריך "+(n-nb)+" פרסים קטנים ("+listNames(S)+") ויש "+stockOf(S)+". הגדל כמות או השאר ריק";
     return "";}
   function start(){
     var why=problem();if(why){ctx.toast(why);return;}
@@ -255,10 +269,12 @@
 .ra textarea{min-height:190px;resize:vertical;line-height:1.6;display:block}\
 .ra-info{padding:0 16px 12px;font-size:.92rem;color:var(--c-muted);line-height:1.45}\
 .ra-info button,.ra-link{border:none;background:none;color:var(--c-accent);font:inherit;font-weight:700;min-height:44px;padding:0 6px;cursor:pointer}\
-.ra-p{display:flex;align-items:center;gap:10px;padding:8px 12px;width:100%;box-sizing:border-box}\
+.ra-p{display:flex;align-items:center;gap:7px;padding:8px 12px 8px 0;width:100%;box-sizing:border-box}\
 .ra-p>svg{width:50px;height:42px;flex:none}\
 .ra-p .c-input{padding:10px 11px;min-width:0;min-height:44px}\
-.ra-p .c-input.qty{width:92px;flex:none;text-align:center}\
+.ra-big{flex:none;width:52px;min-height:44px;border:none;border-radius:13px;background:var(--c-fill);color:var(--c-muted);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;padding:0}\
+.ra-big.on{background:#0063d1;color:#fff}\
+.ra-p .c-input.qty{width:58px;padding-inline:4px;flex:none;text-align:center}\
 .ra-p .c-input.qty::placeholder{font-size:.8rem}\
 .ra-go{padding:14px 16px}\
 .ra-go .c-btn[disabled]{opacity:.45}\
@@ -278,7 +294,7 @@
     pg.innerHTML=
       '<div id="raRes" hidden>'+sec('תוצאות ההגרלה','<div class="c-row"><span class="lbl"><span id="raResT"></span><small id="raResS"></small></span></div><div id="raList"></div><div class="ra-go" style="display:flex;gap:8px"><button class="c-btn secondary" id="raAgain">הצג על המסך</button><button class="c-btn secondary" id="raCopy">העתק רשימה</button></div>')+'</div>'+
       sec('רשימת המצטיינים','<div class="addwrap"><textarea class="c-input" id="raNames" aria-label="רשימת המצטיינים" placeholder="הדבק כאן את הרשימה, שם בכל שורה"></textarea></div><div class="ra-info" id="raCount" aria-live="polite"></div>')+
-      sec('פרסים','<div id="raPrizes"></div><div class="addwrap"><div class="addrow"><input class="c-input" id="raNew" aria-label="פרס חדש" placeholder="פרס חדש" maxlength="40"><button class="c-btn" id="raAdd">הוסף</button></div></div><div class="ra-info">הכמות היא כמה יש לך לחלק. אם משאירים ריק, אין הגבלה. מחיקה בהחלקה לצד.</div>')+
+      sec('פרסים','<div id="raPrizes"></div><div class="addwrap"><div class="addrow"><input class="c-input" id="raNew" aria-label="פרס חדש" placeholder="פרס חדש" maxlength="40"><button class="c-btn" id="raAdd">הוסף</button></div></div><div class="ra-info">פרס שמסומן "1 ל-3" יוצא פעם אחת על כל 3 שמות, בעיגול למעלה. השאר מקבלים מהפרסים האחרים. הכמות היא כמה יש לך, וריק זה ללא הגבלה.</div><div class="ra-info" id="raSplit" style="color:var(--c-text);font-weight:600" aria-live="polite"></div>')+
       sec('ההגרלה','<div class="c-row"><span class="lbl">קצב<small id="raDur"></small></span></div><div class="chips" id="raPace"><button data-p="normal">רגיל</button><button data-p="fast">מהיר</button></div><div class="c-row"><span class="lbl">צלילים</span><label class="sw"><input type="checkbox" id="raSound" aria-label="צלילים"><span class="track"></span><span class="knob"></span></label></div><div class="ra-go"><button class="c-btn" id="raGo"></button><div class="ra-info" id="raWhy" style="padding:10px 0 0;text-align:center" aria-live="polite"></div></div>');
     $("raNames").addEventListener("input",function(){setup.names=this.value;saveSetup();});
     $("raAdd").addEventListener("click",addPrize);
@@ -290,7 +306,7 @@
     $("raCopy").addEventListener("click",function(){var t=resultsText();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ctx.toast("הרשימה הועתקה");},function(){prompt("העתק מכאן:",t);});else prompt("העתק מכאן:",t);});
     fillAdmin();setInterval(refresh,1000);
   }
-  function addPrize(){var i=$("raNew"),n=i.value.trim();if(!n)return;setup.prizes.push({id:"p"+Date.now().toString(36),name:n,qty:0});i.value="";renderPrizes();saveSetup();}
+  function addPrize(){var i=$("raNew"),n=i.value.trim();if(!n)return;setup.prizes.push({id:"p"+Date.now().toString(36),name:n,qty:0,big:isBig(n)});i.value="";renderPrizes();saveSetup();}
   function fillAdmin(){if(!$("raNames"))return;if(document.activeElement!==$("raNames"))$("raNames").value=setup.names;$("raSound").checked=setup.sound;renderPrizes();refresh();}
   function renderPrizes(){
     var box=$("raPrizes");if(!box)return;box.innerHTML="";
@@ -298,9 +314,12 @@
       var r=document.createElement("div");r.className="ra-p";r.innerHTML=svg(artFor(p.name));
       var n=document.createElement("input");n.className="c-input";n.value=p.name;n.maxLength=40;n.setAttribute("aria-label","שם הפרס");
       n.addEventListener("input",function(){p.name=n.value;r.replaceChild(document.createRange().createContextualFragment(svg(artFor(p.name))),r.querySelector("svg"));saveSetup();});
-      var c=document.createElement("input");c.className="c-input qty";c.type="text";c.inputMode="numeric";c.value=p.qty||"";c.placeholder="ללא הגבלה";c.setAttribute("aria-label","כמות של "+p.name);
+      var c=document.createElement("input");c.className="c-input qty";c.type="text";c.inputMode="numeric";c.value=p.qty||"";c.placeholder="כמות";c.setAttribute("aria-label","כמות של "+p.name);
       c.addEventListener("input",function(){c.value=c.value.replace(/\D/g,"").slice(0,3);p.qty=+c.value||0;saveSetup();});
-      r.appendChild(n);r.appendChild(c);
+      var g=document.createElement("button");g.type="button";g.className="ra-big";g.textContent="1 ל-3";
+      function gs(){g.classList.toggle("on",p.big);g.setAttribute("aria-pressed",String(p.big));g.setAttribute("aria-label",p.name+": פרס אחד לכל 3 שמות");}
+      g.addEventListener("click",function(){p.big=!p.big;gs();saveSetup();});gs();
+      r.appendChild(n);r.appendChild(g);r.appendChild(c);
       box.appendChild(ctx.swipe(r,"מחק את "+p.name,function(){
         var at=setup.prizes.indexOf(p);if(at<0)return;setup.prizes.splice(at,1);renderPrizes();saveSetup();
         ctx.undo("הפרס נמחק",function(){setup.prizes.splice(Math.min(at,setup.prizes.length),0,p);renderPrizes();saveSetup();});
@@ -311,7 +330,7 @@
   function renderResults(){
     var box=$("raRes"),ok=finished();box.hidden=!ok;if(!ok){listKey="";return;}
     var g=show.given||{},n=show.items.length,k=givenCount(),key=show.id+JSON.stringify(g);
-    $("raResT").textContent=k===n?"הכול חולק":"חולקו "+k+" מתוך "+n;$("raResS").textContent="לחץ על שם אחרי שנתת לו את הפרס";
+    $("raResT").textContent=k===n?"הכול חולק":"חולקו "+k+" מתוך "+n;$("raResS").textContent="להכין: "+show.prizes.map(function(p,i){var c=show.items.filter(function(x){return x.p===i;}).length;return c?p.name+" "+c:"";}).filter(Boolean).join(" · ")+". לחץ על שם אחרי שנתת לו את הפרס.";
     if(key===listKey)return;listKey=key;
     var l=$("raList");l.innerHTML="";
     show.items.forEach(function(it,i){
@@ -326,6 +345,8 @@
     if(d.length){var b=document.createElement("button");b.textContent="הסר כפולים";b.addEventListener("click",function(){var s={};setup.names=names.filter(function(x){if(s["$"+x])return false;return s["$"+x]=true;}).join("\n");$("raNames").value=setup.names;saveSetup();});c.appendChild(b);}
     Array.prototype.forEach.call($("raPace").children,function(x){x.classList.toggle("on",x.getAttribute("data-p")===setup.pace);});
     $("raDur").textContent=n?"ההגרלה תימשך בערך "+(ms<90000?Math.round(ms/1000)+" שניות":Math.round(ms/60000)+" דקות"):"";
+    var ps=setup.prizes.filter(function(p){return p.name.trim();}),nb=bigCount(n,ps),bg=ps.filter(function(p){return p.big;}),sm=ps.filter(function(p){return !p.big;});
+    $("raSplit").textContent=n&&nb&&nb<n?"מתוך "+n+" שמות: "+nb+" יקבלו "+listNames(bg)+", ו-"+(n-nb)+" יקבלו "+listNames(sm)+".":"";
     var go=$("raGo"),why=$("raWhy"),run=running(),pr=problem();
     go.textContent=run?(drawingNow()?"עצור והחזר את הלוח":"החזר את הלוח למסך"):"התחל הגרלה על המסך";
     go.classList.toggle("secondary",run);go.disabled=!run&&!!pr;
