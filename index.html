@@ -35,7 +35,7 @@
   html,body{height:100%;} body{margin:0;-webkit-font-smoothing:antialiased;}
   html{background:var(--d-bg);} body:not(.mode-manage){overflow:hidden;}
   body{background:var(--d-bg);background-attachment:fixed;color:var(--d-text);font-family:var(--d-font);}
-  body.mode-manage{background:var(--c-bg);color:var(--c-text);font-family:var(--c-font);}
+  body.mode-manage{height:auto;min-height:100%;background:var(--c-bg);color:var(--c-text);font-family:var(--c-font);}
   /* רקע צבעוני שהזכוכית "שוברת" (Liquid Glass) */
   body.mode-manage::before{content:"";position:fixed;inset:-25%;z-index:0;pointer-events:none;
     background:radial-gradient(38% 30% at 16% 10%,rgba(0,122,255,.34),transparent 72%),radial-gradient(40% 32% at 86% 6%,rgba(94,92,230,.32),transparent 72%),radial-gradient(44% 36% at 90% 72%,rgba(255,45,85,.24),transparent 74%),radial-gradient(46% 40% at 8% 90%,rgba(52,199,89,.22),transparent 74%),radial-gradient(40% 34% at 50% 50%,rgba(255,149,0,.14),transparent 70%);
@@ -320,12 +320,39 @@
   .about .ab-mail{display:inline-block;margin-top:5px;color:var(--c-accent);text-decoration:none;font-weight:600;direction:ltr;}
   .about .ab-copy{font-size:.78rem;margin-top:10px;opacity:.85;line-height:1.5;}
 
+  /* מחיקה בהחלקה + ביטול */
+  .swp{position:relative;overflow:hidden;background:#c9252d;}
+  .swp::before,.swp::after{content:"מחיקה";position:absolute;top:0;bottom:0;display:flex;align-items:center;color:#fff;font-weight:700;font-size:1rem;}
+  .swp::before{right:20px;} .swp::after{left:20px;}
+  .swp-f{position:relative;z-index:1;box-shadow:inset 0 1px 0 var(--c-sep);display:flex;align-items:center;background:var(--c-group);touch-action:pan-y;transition:transform .22s ease;}
+  .swp-f.drag{transition:none;user-select:none;-webkit-user-select:none;}
+  .swp.gone{transition:height .2s ease;}
+  .icb{flex:none;width:44px;height:44px;border:none;background:none;color:var(--c-accent);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+  .icb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .icb.del{color:#c9252d;} .icb[disabled]{opacity:.3;}
+  @media (prefers-color-scheme:dark){.icb.del{color:#ff6b62;}}
+  .med{display:flex;align-items:center;gap:4px;width:100%;min-width:0;padding:7px 14px 7px 4px;}
+  .med-t{flex:none;width:60px;height:44px;border-radius:8px;overflow:hidden;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;margin-inline-end:8px;}
+  .med-t img{width:100%;height:100%;object-fit:cover;} .med-t svg{width:22px;height:22px;fill:currentColor;}
+  .med-n{flex:1;min-width:0;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .med-n small{display:block;color:var(--c-muted);font-size:.8rem;}
+  .off-note{display:flex;align-items:center;gap:10px;margin:4px 16px 12px;padding:8px 14px;border-radius:14px;background:var(--c-fill);font-size:.94rem;line-height:1.35;}
+  .off-note span{flex:1;} .off-note .c-btn{width:auto;flex:none;padding:0 16px;min-height:44px;font-size:.95rem;}
+  .up-prog{padding:2px 16px 12px;font-size:.92rem;line-height:1.4;} .up-prog.err{color:#c9252d;font-weight:600;}
+  @media (prefers-color-scheme:dark){.up-prog.err{color:#ff8a83;}}
+  .up-prog b{display:block;height:6px;border-radius:9px;background:var(--c-fill2);overflow:hidden;margin-top:7px;} .up-prog b i{display:block;height:100%;background:var(--c-accent);transition:width .3s;}
+  .undo{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:70;display:flex;align-items:center;gap:14px;background:#1c1c20;color:#fff;border-radius:16px;padding:4px 8px 4px 4px;padding-inline:18px 6px;font-size:1rem;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;white-space:nowrap;}
+  .undo.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
+  .undo button{border:none;background:none;color:#7db8ff;font:inherit;font-weight:700;min-width:64px;min-height:44px;cursor:pointer;}
+  .m-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:4vmin;font-weight:600;}
+
   .saved-toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:rgba(20,20,24,.72);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);color:#fff;padding:11px 22px;border-radius:999px;font-size:.95rem;font-weight:600;box-shadow:0 10px 28px -6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:70;}
   .saved-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
   /* סרגל לשוניות צף בצורת כמוסה — החתימה של iOS 27 */
   .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:2px;width:calc(100% - 28px);max-width:558px;padding:6px;border-radius:30px;background:var(--c-bar);-webkit-backdrop-filter:saturate(200%) blur(28px);backdrop-filter:saturate(200%) blur(28px);border:.5px solid var(--c-glass-brd);box-shadow:0 14px 38px -8px rgba(18,28,70,.4),inset 0 1px 0 var(--c-glass-hi);}
   .tabbar button{flex:1;border:none;background:none;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;color:var(--c-muted);font-size:10.5px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .22s,color .22s;}
+  .tabbar button .ti svg{width:23px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;}
   .tabbar button .ti{font-size:22px;line-height:1;transition:transform .2s cubic-bezier(.3,1.2,.5,1);}
   .tabbar button.on{color:var(--c-accent);background:color-mix(in srgb,var(--c-accent) 15%,transparent);box-shadow:inset 0 1px 0 var(--c-glass-hi);}
   .tabbar button.on .ti{transform:translateY(-1px) scale(1.08);}
@@ -429,14 +456,16 @@
           <div class="c-row"><span class="lbl">משך כל תמונה<small>בסבב בלבד</small></span><span class="val"><b id="mediaDwellVal">8</b> ש׳</span></div>
           <div class="chips" id="mediaDwellChips"><button data-dw="5">5 ש׳</button><button data-dw="8">8 ש׳</button><button data-dw="12">12 ש׳</button><button data-dw="20">20 ש׳</button></div>
           <div class="addwrap"><label class="c-btn" for="mediaFile" style="cursor:pointer;text-align:center;display:block">⬆️ העלאה מהגלריה (תמונות / סרטונים)</label><input id="mediaFile" type="file" accept="image/*,video/*" multiple hidden></div>
-          <div id="mediaProgress" style="font-size:13px;opacity:.85;padding:4px 2px 0" hidden></div>
+          <div id="mediaProgress" class="up-prog" aria-live="polite" hidden></div>
+          <div id="mediaOff" class="off-note" hidden><span>יש מדיה, אבל התצוגה שלה כבויה ולכן היא לא על המסך.</span><button class="c-btn" id="mediaOn">הצג</button></div>
           <div id="adminMedia"></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,69,58,.16)">📹</span><span>סרטון יומי מתוזמן</span></div><div class="c-group">
           <div class="c-row"><span class="lbl">הפעלה<small>מתנגן אוטומטית פעם ביום, ואז חוזר ללוח</small></span><label class="sw"><input type="checkbox" id="dailyEnabled"><span class="track"></span><span class="knob"></span></label></div>
           <div class="c-row"><span class="lbl">שעת ניגון<small>30 דק׳ לפני כיבוי אורות (זז עם השעה)</small></span><span class="val"><b id="dailyTimeShow">—</b></span></div>
           <div class="addwrap"><label class="c-btn" for="dailyFile" style="cursor:pointer;text-align:center;display:block">⬆️ העלאת סרטון היום (עד 7 דק׳)</label><input id="dailyFile" type="file" accept="video/*" hidden></div>
-          <div id="dailyProgress" style="font-size:13px;opacity:.85;padding:4px 2px 0" hidden></div>
+          <div id="dailyProgress" class="up-prog" aria-live="polite" hidden></div>
+          <div id="dailyOff" class="off-note" hidden><span>הסרטון שמור, אבל הסרטון היומי כבוי ולכן הוא לא יתנגן.</span><button class="c-btn" id="dailyOn">הפעל</button></div>
           <div id="dailyCurrent"></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,45,85,.18)">📺</span><span>שידור חי / יוטיוב</span></div><div class="c-group">
@@ -459,6 +488,9 @@
           <div class="chips" id="hyyChips"><button data-hyy="off">כבוי</button><button data-hyy="rotate">בסבב</button><button data-hyy="always">קבוע</button></div>
         </div></div>
       </div>
+
+      <!-- ===== הגרלה ===== -->
+      <div class="tabpage" data-page="raffle" id="rafflePage"></div>
 
       <!-- ===== זמנים ===== -->
       <div class="tabpage" data-page="times">
@@ -529,11 +561,13 @@
   <nav class="tabbar">
     <button data-tab="home"><span class="ti">🏠</span>בית</button>
     <button data-tab="content"><span class="ti">✨</span>תוכן</button>
+    <button data-tab="raffle"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="9" width="17" height="11.500" rx="1.500"/><path d="M2.500 5.500h19V9h-19zM12 5.500v15M12 5.500C7 5.500 6.500 1.800 9 1.800c2 0 3 3.700 3 3.700s1-3.700 3-3.700c2.500 0 2 3.700-3 3.700z"/></svg></span>הגרלה</button>
     <button data-tab="times"><span class="ti">🕐</span>זמנים</button>
     <button data-tab="design"><span class="ti">🎨</span>עיצוב</button>
     <button data-tab="info"><span class="ti">☰</span>מידע</button>
   </nav>
   <div class="saved-toast" id="toast">נשמר ✓</div>
+  <div class="undo" id="undo" role="status"><span id="undoT"></span><button type="button" id="undoB">בטל</button></div>
 </main>
 
 <!-- ========= Firebase ========= -->
@@ -575,6 +609,8 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
 <script src="rebbe-g9.js"></script>
 <script src="rebbe-chanukah.js"></script>
 <script src="tzadikim.js"></script>
+<script src="video.js"></script>
+<script src="raffle.js"></script>
 <script>if("serviceWorker" in navigator&&!/[?&]preview=1/.test(location.search)){window.addEventListener("load",function(){
   navigator.serviceWorker.register("sw.js").then(function(reg){try{reg.update();}catch(e){}setInterval(function(){try{reg.update();}catch(e){}},1800000);}).catch(function(){});
   var _reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_reloaded)return;_reloaded=true;location.reload();});
@@ -582,22 +618,14 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
 <script>
 (function(){
   "use strict";
-  var DEFAULTS={passcode:"770",phoneDepositTime:"15:15",phoneDepositEnabled:true,phoneEveningEnabled:true,lightsOutDefault:"22:00",lightsOutOverride:"",lightsOutOverrideDate:"",lightsOutEnabled:true,ksShow:true,ksOffsetMin:0,shabbatMode:true,nightDim:false,displayTheme:"night",themeRotate:0,brightness:100,hyyMode:"rotate",screenOffEnabled:false,screenOffStart:"01:00",screenOffEnd:"06:00",mediaMode:"off",mediaDwell:8,mediaVideoSecs:60,dailyVidEnabled:false,dailyVidOffsetMin:30,dailyVidUrl:"",dailyVidName:"",displayOff:false,rebbeMode:"off",rebbeHide:"",clockShiftX:0,clockShiftY:0,bcOn:false,bcUrl:"",bcType:"",wakeTs:0,richMode:false,richStyle:"split"};
+  var DEFAULTS={phoneDepositTime:"15:15",phoneDepositEnabled:true,phoneEveningEnabled:true,lightsOutDefault:"22:00",lightsOutOverride:"",lightsOutOverrideDate:"",lightsOutEnabled:true,ksShow:true,ksOffsetMin:0,shabbatMode:true,nightDim:false,displayTheme:"night",themeRotate:0,brightness:100,hyyMode:"rotate",screenOffEnabled:false,screenOffStart:"01:00",screenOffEnd:"06:00",mediaMode:"off",mediaDwell:8,mediaVideoSecs:60,dailyVidEnabled:false,dailyVidOffsetMin:30,dailyVidUrl:"",dailyVidName:"",displayOff:false,rebbeMode:"off",rebbeHide:"",clockShiftX:0,clockShiftY:0,bcOn:false,bcUrl:"",bcType:"",wakeTs:0,richMode:false,richStyle:"split"};
   var THEMES=[{k:"night",n:"לילה כחול",bg:"linear-gradient(135deg,#17244d,#0a0f1e)",fg:"#e7c072"},{k:"apple",n:"אפל בהיר",bg:"#eceef3",fg:"#0a84ff"},{k:"sunrise",n:"זריחה",bg:"linear-gradient(135deg,#ff9a5a,#ff6a88)",fg:"#fff"},{k:"emerald",n:"אזמרגד",bg:"linear-gradient(160deg,#134a37,#0a2a20)",fg:"#dcbd6c"},{k:"gold",n:"זהב",bg:"radial-gradient(circle at 50% 0%,#17120a,#0a0806)",fg:"#d4af37"},{k:"contrast",n:"ניגודיות",bg:"#000",fg:"#ffe100"},{k:"glass",n:"זכוכית",bg:"linear-gradient(135deg,#7a50ff,#00c8ff)",fg:"#fff"},{k:"neon",n:"ניאון",bg:"radial-gradient(circle,#13131f,#05050a)",fg:"#2ee6ff"},{k:"royal",n:"כחול חב״ד",bg:"linear-gradient(160deg,#14408f,#0d2a63)",fg:"#ecc978"},{k:"blueprint",n:"שרטוט",bg:"#0a2744",fg:"#7fd0ff"},{k:"parchment",n:"קלף",bg:"linear-gradient(135deg,#f6ecd2,#ecdcb8)",fg:"#7d2436"},{k:"minimal",n:"מינימל",bg:"#050505",fg:"#f5a623"},{k:"wine",n:"בורדו",bg:"linear-gradient(160deg,#3a0e1a,#150406)",fg:"#e7c072"},{k:"ocean",n:"ים",bg:"linear-gradient(160deg,#07323a,#041a20)",fg:"#4fe0d0"},{k:"purple",n:"סגול מלכותי",bg:"radial-gradient(circle at 50% 0%,#241041,#120726)",fg:"#c3a6ff"},{k:"charcoal",n:"פחם",bg:"radial-gradient(130% 100% at 50% -10%,#20242b,#0e1013)",fg:"#6aa0ff"},{k:"cream",n:"קרם",bg:"#f3ecdd",fg:"#915e2a"},{k:"bronze",n:"ברונזה",bg:"radial-gradient(circle at 50% 0%,#241a10,#120c06)",fg:"#cf9a4e"},{k:"starry",n:"שמי כוכבים",bg:"radial-gradient(130% 100% at 50% -10%,#15244c,#05070f)",fg:"#e7c072"},{k:"aurora",n:"זוהר הקוטב",bg:"linear-gradient(120deg,#0b3b3a,#12507a,#2a2f6a)",fg:"#7ff0d4"},{k:"dots",n:"נקודות",bg:"linear-gradient(160deg,#1b2231,#0b0f18)",fg:"#6aa0ff"},{k:"mesh",n:"רשת צבעונית",bg:"radial-gradient(45% 45% at 18% 20%,#5e5ce6,transparent 70%),radial-gradient(50% 50% at 82% 82%,#ff6ea8,#0a0e1a)",fg:"#cdd6ff"},{k:"waves",n:"גלים",bg:"linear-gradient(180deg,#07323a,#041a24)",fg:"#4fe0d0"},{k:"ember",n:"גחלים",bg:"radial-gradient(70% 55% at 50% 38%,#3a241a,#0b0806)",fg:"#e8a24e"}];
   var PHONE_LEAD_MIN=10,LO_INFO_FROM_H=21,LO_LEAD_MIN=15,GOODNIGHT_MIN=20,LAT=32.0807,LON=34.8338,DIM_END_H=6.5;
   var config=Object.assign({},DEFAULTS),messages=[],store=null;
   var mediaList=[],mediaU=0,dailyPlaying=false,dailyPlayedKey=null;
   var mode="display";
   if(location.hash==="#admin"||location.hash==="#manage"){
-    // שער כניסה לניהול — שלא ניתן להיכנס לניהול פשוט מהכתובת שמוצגת על המסך
-    var _adminOK=false;
-    try{_adminOK=sessionStorage.getItem("board_admin_ok")==="1";}catch(e){}
-    if(!_adminOK){
-      var _ans=window.prompt("קוד כניסה לניהול:","");
-      if(_ans!==null&&_ans.trim()===String(DEFAULTS.passcode)){_adminOK=true;try{sessionStorage.setItem("board_admin_ok","1");}catch(e){}}
-    }
-    if(_adminOK)mode="manage";
-    else{try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+    mode="manage";
   }
   var isPreview=/[?&]preview=1/.test(location.search); // רץ כ-iframe בתוך התצוגה המקדימה
   var startDay=(new Date()).toDateString();
@@ -930,7 +958,8 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(config.nightDim&&loD&&!onShab){var loH=loD.h+loD.m/60;dim=(h>=loH)||(h<DIM_END_H);}
     elDisplay.classList.toggle("dimmed",dim);applyBrightness();
     var scEl=document.getElementById("screenOff");if(scEl)scEl.classList.toggle("on",screenOffNow(now));
-    if(syncBroadcast(now)){/* שידור חי משתלט על המסך */}
+    if(window.LuachRaffle&&LuachRaffle.sync(screenOffNow(now)||onShab)){if(mediaActive)stopMedia();if(dailyPlaying)endDaily(null);var _bs=$("bcStage");if(_bs&&_bcKey){destroyHls();_bs.innerHTML="";_bcKey="";$("bcShow").classList.remove("on");}}
+    else if(syncBroadcast(now)){/* שידור חי משתלט על המסך */}
     else if(maybeDaily(now)){var _dmc=document.getElementById("mediaClock");if(_dmc)_dmc.textContent=pad2(now.getHours())+":"+pad2(now.getMinutes());}
     else syncMedia(now);
     var mm=now.getMinutes();if(mm!==lastDriftMin){lastDriftMin=mm;driftI=(driftI+1)%driftPos.length;var p=driftPos[driftI];elDisplay.style.transform="translate("+p[0]+"px,"+p[1]+"px)";}
@@ -956,15 +985,15 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(it.type==="video"){
       // בונים את הווידאו מחוץ לבמה ומחליפים רק כשהוא מוכן לנגן — כך הפריט הקודם נשאר על המסך
       // בזמן הטעינה ואין "מסך שחור" של כמה שניות לפני שהווידאו מתחיל.
-      var v=document.createElement("video");v.src=cldWeb(it.url);v.playsInline=true;v.setAttribute("playsinline","");v.controls=false;v.preload="auto";v.loop=single;
+      if(isPreview&&LuachVideo.isFb(it.url)){previewVideoNote(st);if(!single)mediaTimer=setTimeout(mediaAdvance,8000);return;}
+      var v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.controls=false;v.preload="auto";v.loop=single;
       if(isPreview){v.muted=true;v.setAttribute("muted","");} // רק בתצוגה מקדימה שקט — הקול יוצא רק מהטלוויזיה
+      if(!st.firstChild){var wt=document.createElement("div");wt.className="m-wait";wt.textContent="הסרטון נטען למסך…";st.appendChild(wt);}
       var swapped=false;
-      function showV(){if(swapped||mySeq!==mediaSeq)return;swapped=true;stopStageVideos();st.innerHTML="";st.appendChild(v);var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){mediaTimer=setTimeout(mediaAdvance,2000);});});}
+      var showV=function(){if(swapped||mySeq!==mediaSeq)return;swapped=true;stopStageVideos();st.innerHTML="";st.appendChild(v);var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){});});};
       v.oncanplay=showV;v.onloadeddata=showV;
       v.onended=function(){if(mySeq===mediaSeq&&!single)mediaAdvance();}; // מתנגן עד הסוף ואז לפריט הבא — בלי הגבלת-זמן
-      v.onerror=function(){if(mySeq===mediaSeq)mediaTimer=setTimeout(mediaAdvance,2000);};
-      setTimeout(showV,8000); // גיבוי: אם canplay לא נורה בכלל
-      v.load();
+      LuachVideo.attach(v,cldWeb(it.url),function(){},function(){if(mySeq!==mediaSeq)return;clearMediaTimer();mediaTimer=setTimeout(function(){if(single)showMediaItem();else mediaAdvance();},single?22000:2000);});
     }else{
       stopStageVideos();st.innerHTML="";
       if(it.type==="youtube"){
@@ -981,6 +1010,11 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       }
     }
   }
+  function previewVideoNote(st){stopStageVideos();st.innerHTML="";var d=document.createElement("div");d.className="m-wait";d.textContent="הסרטון מתנגן בטלוויזיה";st.appendChild(d);}
+  function videoUrls(){return mediaList.filter(function(m){return m.type==="video";}).map(function(m){return m.url;}).concat(config.dailyVidUrl?[config.dailyVidUrl]:[]);}
+  var _keepKey="",_keepAt=0;
+  /* המסך מוריד מראש סרטונים שנשמרו בערוץ הנתונים, כדי שינוגנו מיד וגם בלי אינטרנט */
+  function keepVideos(){if(mode!=="display"||isPreview||!store)return;var k=videoUrls().join("|");if(k===_keepKey&&Date.now()-_keepAt<60000)return;_keepKey=k;_keepAt=Date.now();LuachVideo.keep(k?k.split("|"):[]);}
   function syncMedia(now){
     if(!mediaEligible(now)){if(mediaActive)stopMedia();return;}
     var key=mediaStateKey();
@@ -1014,7 +1048,8 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function startDaily(tkey){
     var ms=$("mediaShow"),st=$("mediaStage");if(!ms||!st)return;
     dailyPlaying=true;if(mediaActive)stopMedia();clearMediaTimer();
-    var v=document.createElement("video");v.src=cldWeb(config.dailyVidUrl);v.playsInline=true;v.setAttribute("playsinline","");v.controls=false;v.preload="auto";
+    if(isPreview&&LuachVideo.isFb(config.dailyVidUrl)){previewVideoNote(st);ms.classList.add("on");setTimeout(function(){endDaily(tkey);},8000);return;}
+    var v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.controls=false;v.preload="auto";
     if(isPreview){v.muted=true;v.setAttribute("muted","");} // בתצוגה מקדימה תמיד שקט — הקול רק מהטלוויזיה (למנוע שמע כפול)
     var done=false,watch=null,shown=false;
     function finish(){if(done)return;done=true;if(watch){clearTimeout(watch);watch=null;}endDaily(tkey);}
@@ -1025,13 +1060,13 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       arm(15000);
       var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){finish();});});
     }
-    v.onended=finish;v.onerror=finish;
+    v.onended=finish;
     v.oncanplay=reveal;v.onloadeddata=reveal;
     v.onplaying=function(){arm(15000);};
     v.ontimeupdate=function(){if(!done)arm(15000);}; // כל התקדמות מאריכה; עצירה של 15ש' ללא התקדמות = סיום
     v.onstalled=function(){arm(15000);};v.onwaiting=function(){arm(15000);};
-    setTimeout(function(){if(!shown&&!done)reveal();},10000); // גיבוי: אם canplay לא נורה — מציגים בכל זאת
-    v.load();
+    setTimeout(function(){if(!shown)finish();},240000); // לא נטען תוך 4 דקות — מוותרים, והלוח נשאר על המסך
+    LuachVideo.attach(v,cldWeb(config.dailyVidUrl),function(){},finish);
   }
   function endDaily(tkey){dailyPlaying=false;if(tkey){dailyPlayedKey=tkey;try{localStorage.setItem("board_dailyvid_played",tkey);}catch(e){}}var ms=$("mediaShow"),st=$("mediaStage");if(st){stopStageVideos();st.innerHTML="";}if(ms)ms.classList.remove("on");mediaCurKey="";}
   /* ===== שידור חי / יוטיוב (שכבה מלאת-מסך מעל הכול) ===== */
@@ -1085,44 +1120,77 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function updateRebbeUI(){var rm=config.rebbeMode||"off";var rc=$("rebbeChips");if(rc)Array.prototype.forEach.call(rc.children,function(b){b.classList.toggle("on",b.getAttribute("data-rm")===rm);});buildRebbeGallery();}
   function buildRebbeGallery(){var g=$("rebbeGallery");if(!g)return;var p=window.REBBE_B64||[];if(!p.length){g.innerHTML="";return;}var hid=rebbeHiddenArr(),todaySrc=rebbePhotoFor(new Date());g.innerHTML="";p.forEach(function(src,i){var isHid=hid.indexOf(i)>=0,isToday=(!isHid&&src===todaySrc);var cell=document.createElement("button");cell.type="button";cell.className="rg-cell"+(isHid?" off":"")+(isToday?" today":"");var im=document.createElement("img");im.src=src;im.alt="";im.loading="lazy";cell.appendChild(im);var tag=document.createElement("span");tag.className="rg-tag";tag.textContent=isToday?"מוצגת היום":(isHid?"מוסתרת":"");cell.appendChild(tag);cell.addEventListener("click",function(){toggleRebbeHidden(i);});g.appendChild(cell);});}
   function toggleRebbeHidden(i){var hid=rebbeHiddenArr(),k=hid.indexOf(i),total=(window.REBBE_B64||[]).length;if(k>=0){hid.splice(k,1);}else{if(hid.length>=total-1){toast("צריך להשאיר לפחות תמונה אחת");return;}hid.push(i);}config.rebbeHide=hid.join(",");buildRebbeGallery();saveConfig().then(function(){toast(k>=0?"התמונה הוחזרה ✓":"התמונה הוסתרה ✓");});}
-  function updateMediaUI(){var mm=config.mediaMode||"off";var mc=$("mediaModeChips");if(mc)Array.prototype.forEach.call(mc.children,function(b){b.classList.toggle("on",b.getAttribute("data-mm")===mm);});var dv=config.mediaDwell||8;var dc=$("mediaDwellChips");if(dc)Array.prototype.forEach.call(dc.children,function(b){b.classList.toggle("on",(+b.getAttribute("data-dw"))===dv);});var dvl=$("mediaDwellVal");if(dvl)dvl.textContent=dv;}
+  function updateOffNotes(){var a=$("mediaOff"),b=$("dailyOff");if(a)a.hidden=!(mediaList.length&&(config.mediaMode||"off")==="off");if(b)b.hidden=!(config.dailyVidUrl&&!config.dailyVidEnabled);}
+  function updateMediaUI(){updateOffNotes();var mm=config.mediaMode||"off";var mc=$("mediaModeChips");if(mc)Array.prototype.forEach.call(mc.children,function(b){b.classList.toggle("on",b.getAttribute("data-mm")===mm);});var dv=config.mediaDwell||8;var dc=$("mediaDwellChips");if(dc)Array.prototype.forEach.call(dc.children,function(b){b.classList.toggle("on",(+b.getAttribute("data-dw"))===dv);});var dvl=$("mediaDwellVal");if(dvl)dvl.textContent=dv;}
   function renderAdminMedia(){
-    var box=$("adminMedia");if(!box)return;updateMediaUI();box.innerHTML="";
+    var box=$("adminMedia");if(!box)return;updateMediaUI();updateOffNotes();box.innerHTML="";
     if(!mediaList.length){box.innerHTML='<div style="opacity:.6;font-size:13px;padding:8px 2px">אין מדיה עדיין — העלה תמונות או סרטונים למעלה.</div>';return;}
-    function mkBtn(t,fn,col){var b=document.createElement("button");b.textContent=t;b.className="ghost";b.style.cssText="flex:none;padding:5px 9px;font-size:14px"+(col?";color:"+col:"");b.addEventListener("click",fn);return b;}
     mediaList.forEach(function(it,i){
-      var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:9px;padding:8px 2px;border-top:1px solid var(--c-sep)";
-      var th=document.createElement("div");th.style.cssText="flex:none;width:56px;height:40px;border-radius:7px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;font-size:20px";
-      if(it.type==="image"){var im=document.createElement("img");im.src=it.url;im.style.cssText="width:100%;height:100%;object-fit:cover";im.onerror=function(){th.textContent="🖼️";};th.appendChild(im);}else th.textContent="🎬";
-      var nm=document.createElement("div");nm.style.cssText="flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";nm.textContent=(i+1)+". "+(it.name||(it.type==="video"?"סרטון":"תמונה"));
+      var row=document.createElement("div");row.className="med";
+      var th=document.createElement("div");th.className="med-t";
+      if(it.type==="image"){var im=document.createElement("img");im.src=it.url;im.alt="";im.draggable=false;th.appendChild(im);}else th.innerHTML=SVGI.play;
+      var nm=document.createElement("div"),label=it.name||(it.type==="video"?"סרטון":"תמונה");nm.className="med-n";nm.textContent=(i+1)+". "+label;
+      var vs=videoState(it.url);if(vs){var sm=document.createElement("small");sm.textContent=vs;nm.appendChild(sm);}
       row.appendChild(th);row.appendChild(nm);
-      row.appendChild(mkBtn("▲",function(){moveMedia(i,-1);}));
-      row.appendChild(mkBtn("▼",function(){moveMedia(i,1);}));
-      row.appendChild(mkBtn("🗑",function(){removeMedia(i);},"#e5484d"));
-      box.appendChild(row);
+      var up=iconBtn(SVGI.up,"הזז למעלה את "+label,function(){moveMedia(i,-1);}),dn=iconBtn(SVGI.down,"הזז למטה את "+label,function(){moveMedia(i,1);});
+      up.disabled=i===0;dn.disabled=i===mediaList.length-1;row.appendChild(up);row.appendChild(dn);
+      box.appendChild(swipeRow(row,"מחק את "+label,function(){removeMedia(it.id);}));
     });
   }
+  var SVGI={up:'<svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg>',down:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5.500 12.500L12 19l6.500-6.500"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg>'};
+  function iconBtn(svg,label,fn,cls){var b=document.createElement("button");b.type="button";b.className="icb"+(cls?" "+cls:"");b.innerHTML=svg;b.setAttribute("aria-label",label);b.addEventListener("click",fn);return b;}
+  /* שורה שנמחקת בהחלקה לצד (לשני הכיוונים), בלי שאלת אישור. יש גם כפתור למי שלא מחליק */
+  function swipeRow(content,label,onDelete){
+    var w=document.createElement("div"),f=document.createElement("div"),x0=0,y0=0,dx=0,t0=0,st=0,gone=false;
+    w.className="swp";f.className="swp-f";content.style.flex="1";f.appendChild(content);f.appendChild(iconBtn(SVGI.del,label,function(){remove(document.documentElement.dir==="rtl"?1:-1);},"del"));w.appendChild(f);
+    function remove(dir){if(gone)return;gone=true;f.classList.remove("drag");f.style.transform="translateX("+(dir*105)+"%)";w.style.height=w.offsetHeight+"px";setTimeout(function(){w.classList.add("gone");w.style.height="0px";},170);setTimeout(onDelete,380);}
+    f.addEventListener("pointerdown",function(e){if(gone||(e.pointerType==="mouse"&&e.button!==0)||e.target.tagName==="INPUT"&&document.activeElement===e.target)return;st=1;x0=e.clientX;y0=e.clientY;dx=0;t0=Date.now();});
+    f.addEventListener("pointermove",function(e){
+      if(!st||gone)return;dx=e.clientX-x0;var dy=e.clientY-y0;
+      if(st===1){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){st=0;return;}if(Math.abs(dx)<10)return;st=2;f.classList.add("drag");try{f.setPointerCapture(e.pointerId);}catch(x){}}
+      f.style.transform="translateX("+dx+"px)";});
+    function end(ok){if(st!==2){st=0;return;}st=0;f.classList.remove("drag");var W=w.offsetWidth||320,fast=Math.abs(dx)/Math.max(1,Date.now()-t0)>.7&&Math.abs(dx)>60;
+      if(ok&&(Math.abs(dx)>W*.38||fast))remove(dx<0?-1:1);else f.style.transform="";
+      f.addEventListener("click",stop,true);setTimeout(function(){f.removeEventListener("click",stop,true);},60);}
+    function stop(e){e.stopPropagation();e.preventDefault();}
+    f.addEventListener("pointerup",function(){end(true);});f.addEventListener("pointercancel",function(){end(false);});
+    return w;
+  }
+  var undoT=null;
+  function undo(msg,fn){var u=$("undo");if(!u)return;$("undoT").textContent=msg;var b=$("undoB");b.onclick=function(){u.classList.remove("show");clearTimeout(undoT);fn();};u.classList.add("show");clearTimeout(undoT);undoT=setTimeout(function(){u.classList.remove("show");},6000);}
+  var videoStates={};
+  /* מה המסך מדווח על סרטון שנשמר בערוץ הנתונים */
+  function videoState(url){if(!LuachVideo.isFb(url))return "";var v=videoStates[LuachVideo.fbId(url)];if(!v)return "ממתין שהמסך יוריד אותו";return v.s==="ready"?"מוכן במסך":v.s==="error"?"המסך לא הצליח לטעון או לנגן אותו":"יורד למסך"+(v.p?" · "+v.p+"%":"");}
   function renderDailyUI(){
     var ts=$("dailyTimeShow");if(ts)ts.textContent=dailyVidTimeStr()||"—";
-    var box=$("dailyCurrent");if(!box)return;box.innerHTML="";
+    updateOffNotes();
+    var box=$("dailyCurrent");if(!box)return;var _k=config.dailyVidUrl+"|"+config.dailyVidName+"|"+videoState(config.dailyVidUrl);if(box.getAttribute("data-k")===_k)return;box.setAttribute("data-k",_k);box.innerHTML="";
     if(config.dailyVidUrl){
-      var nm=document.createElement("div");nm.style.cssText="font-size:13px;padding:6px 2px";nm.textContent="🎬 "+(config.dailyVidName||"סרטון היום");box.appendChild(nm);
-      var v=document.createElement("video");v.src=cldWeb(config.dailyVidUrl);v.controls=true;v.preload="metadata";v.style.cssText="width:100%;max-height:170px;border-radius:10px;background:#000";box.appendChild(v);
-      var rm=document.createElement("button");rm.className="ghost";rm.textContent="🗑 הסר סרטון";rm.style.cssText="margin-top:6px;color:#e5484d";rm.addEventListener("click",function(){if(!confirm("להסיר את הסרטון היומי?"))return;config.dailyVidUrl="";config.dailyVidName="";saveConfig().then(function(){toast("הוסר ✓");});renderDailyUI();});box.appendChild(rm);
+      var row=document.createElement("div");row.className="med";
+      var th=document.createElement("div");th.className="med-t";th.innerHTML=SVGI.play;row.appendChild(th);
+      var nm=document.createElement("div");nm.className="med-n";nm.textContent=config.dailyVidName||"סרטון היום";var vs=videoState(config.dailyVidUrl);if(vs){var sm=document.createElement("small");sm.textContent=vs;nm.appendChild(sm);}row.appendChild(nm);
+      box.appendChild(swipeRow(row,"הסר את הסרטון היומי",function(){
+        var u=config.dailyVidUrl,n=config.dailyVidName;config.dailyVidUrl="";config.dailyVidName="";saveConfig();renderDailyUI();
+        undo("הסרטון היומי הוסר",function(){config.dailyVidUrl=u;config.dailyVidName=n;saveConfig();renderDailyUI();});}));
+      if(!LuachVideo.isFb(config.dailyVidUrl)){var v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.style.cssText="display:block;width:calc(100% - 32px);margin:10px 16px 14px;max-height:170px;border-radius:10px;background:#000";LuachVideo.attach(v,cldWeb(config.dailyVidUrl),function(){},function(){});box.appendChild(v);}
     }else box.innerHTML='<div style="opacity:.6;font-size:13px;padding:6px 2px">עדיין לא הועלה סרטון. העלה את סרטון היום למעלה.</div>';
   }
+  /* שורת התקדמות להעלאה: טקסט ופס */
+  function progress(el,txt,pct,err){if(!el)return;el.hidden=false;el.classList.toggle("err",!!err);el.textContent=txt;if(pct!=null){var b=document.createElement("b"),i=document.createElement("i");i.style.width=pct+"%";b.appendChild(i);el.appendChild(b);}}
+  function upText(p,via){return (via==="board"?"הרשת חוסמת את האחסון הרגיל, מעלה ישירות ללוח · ":"מעלה · ")+p+"%. השאר את הדף פתוח";}
+  var uploading=0;
+  function holdPage(on){uploading+=on?1:-1;if(on&&"wakeLock" in navigator&&!holdPage.l)navigator.wakeLock.request("screen").then(function(l){if(uploading)holdPage.l=l;else l.release();}).catch(function(){});if(!uploading&&holdPage.l){holdPage.l.release().catch(function(){});holdPage.l=null;}}
+  window.addEventListener("beforeunload",function(e){if(uploading){e.preventDefault();e.returnValue="";}});
   function uploadDaily(file){
-    if(!file)return;
-    if(!/^video\//.test(file.type)){alert("יש לבחור קובץ וידאו.");return;}
-    if(!cloudinaryOn()){alert("צריך לחבר את Cloudinary (חינם) כדי להעלות סרטונים. ראה את הוראות ההפעלה.");return;}
-    var prog=$("dailyProgress");if(prog){prog.hidden=false;prog.textContent="מעלה 0%…";}
-    cloudUpload(file,function(p){if(prog)prog.textContent="מעלה "+p+"%…";},
-      function(url){config.dailyVidUrl=cldWeb(url);config.dailyVidName=file.name||"";dailyPlayedKey=null;try{localStorage.removeItem("board_dailyvid_played");}catch(e){}saveConfig().then(function(){toast("הסרטון היומי עודכן ✓");});if(prog){prog.textContent="הועלה ✓";setTimeout(function(){prog.hidden=true;},2200);}renderDailyUI();},
-      function(msg){if(prog)prog.textContent="שגיאה: "+(msg||"העלאה נכשלה");});
+    if(!file)return;var prog=$("dailyProgress");
+    if(!LuachVideo.isVideo(file)){progress(prog,"הקובץ שנבחר הוא לא סרטון",null,true);return;}
+    holdPage(true);progress(prog,"מתחיל להעלות…",0);
+    LuachVideo.upload(file,function(p,via){progress(prog,upText(p,via),p);},
+      function(url){holdPage(false);config.dailyVidUrl=cldWeb(url);config.dailyVidName=file.name||"";dailyPlayedKey=null;try{localStorage.removeItem("board_dailyvid_played");}catch(e){}saveConfig();progress(prog,"הסרטון עלה ✓",100);setTimeout(function(){prog.hidden=true;},4000);renderDailyUI();},
+      function(msg){holdPage(false);progress(prog,"הסרטון לא עלה. "+msg,null,true);});
   }
   function moveMedia(i,d){var j=i+d;if(j<0||j>=mediaList.length)return;var t=mediaList[i];mediaList[i]=mediaList[j];mediaList[j]=t;saveMedia();toast("הסדר עודכן ✓");}
-  function removeMedia(i){var it=mediaList[i];if(!it)return;if(!confirm("למחוק את \""+(it.name||"הקובץ")+"\"?"))return;mediaList.splice(i,1);saveMedia();toast("נמחק ✓");}
-  function cloudinaryOn(){return !!(window.MEDIA_UPLOAD&&MEDIA_UPLOAD.cloud&&MEDIA_UPLOAD.preset);}
+  function removeMedia(id){var i=-1;mediaList.forEach(function(m,k){if(m.id===id)i=k;});if(i<0)return;var it=mediaList.splice(i,1)[0];saveMedia();undo(it.type==="video"?"הסרטון נמחק":"התמונה נמחקה",function(){mediaList.splice(Math.min(i,mediaList.length),0,it);saveMedia();});}
   /* המרת פורמט ל-Cloudinary: תמונות -> JPEG (נתמך בכל דפדפן גם ישן, פותר HEIC), סרטונים -> MP4/H.264 (פותר MOV) */
   function cldWeb(url){
     if(typeof url!=="string"||url.indexOf("res.cloudinary.com")<0)return url;
@@ -1139,74 +1207,25 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     }catch(e){cb(file);}
   }
   function blobToDataURL(blob,cb,err){try{var fr=new FileReader();fr.onload=function(){cb(fr.result);};fr.onerror=function(){(err||function(){})();};fr.readAsDataURL(blob);}catch(e){(err||function(){})();}}
-  /* העלאה ל-Cloudinary. קבצים קטנים — בבת אחת. סרטונים גדולים — בחלקים (chunked),
-     כדי לעקוף את תקרת ההעלאה-בבת-אחת של התוכנית החינמית (~100MB). */
-  function cloudUpload(file,onProg,onDone,onErr){
-    var CHUNK=6*1048576; /* 6MB לחלק (מעל המינימום של Cloudinary) */
-    var total=(file&&file.size)||0,mb=Math.round(total/1048576);
-    var url="https://api.cloudinary.com/v1_1/"+MEDIA_UPLOAD.cloud+"/auto/upload";
-    function parse(x){var r=null;try{r=JSON.parse(x.responseText);}catch(e){}return r;}
-    function fail(x){var r=parse(x);return (r&&r.error&&r.error.message)?("Cloudinary: "+r.error.message+(mb?" ("+mb+"MB)":"")):("השרת החזיר קוד "+x.status+(mb?" · "+mb+"MB":""));}
-    /* קובץ קטן — העלאה רגילה */
-    if(total<=CHUNK){
-      try{
-        var xhr=new XMLHttpRequest();
-        xhr.open("POST",url);xhr.timeout=600000;
-        if(xhr.upload)xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(Math.round(e.loaded/e.total*100));};
-        xhr.onload=function(){var r=parse(xhr);if(r&&r.secure_url)onDone(r.secure_url,r.resource_type);else onErr(fail(xhr));};
-        xhr.onerror=function(){onErr("החיבור ל-api.cloudinary.com נחסם — צריך לאשר אותו ברימון (הרשימה הלבנה)");};
-        xhr.ontimeout=function(){onErr("ההעלאה נתקעה — הקובץ כבד מדי"+(mb?" ("+mb+"MB)":"")+" או שהרשת איטית");};
-        var fd=new FormData();fd.append("file",file);fd.append("upload_preset",MEDIA_UPLOAD.preset);
-        xhr.send(fd);
-      }catch(e){onErr((e&&e.message)||"שגיאה לא ידועה");}
-      return;
-    }
-    /* קובץ גדול — העלאה בחלקים */
-    var uid="luach"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),start=0;
-    function sendChunk(){
-      var end=Math.min(start+CHUNK,total),blob=file.slice(start,end),isLast=(end>=total);
-      try{
-        var xhr=new XMLHttpRequest();
-        xhr.open("POST",url);xhr.timeout=600000;
-        xhr.setRequestHeader("X-Unique-Upload-Id",uid);
-        xhr.setRequestHeader("Content-Range","bytes "+start+"-"+(end-1)+"/"+total);
-        if(xhr.upload)xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(Math.min(99,Math.round((start+e.loaded)/total*100)));};
-        xhr.onload=function(){
-          if(xhr.status>=200&&xhr.status<300){
-            if(isLast){var r=parse(xhr);if(r&&r.secure_url)onDone(r.secure_url,r.resource_type);else onErr(fail(xhr));}
-            else{start=end;sendChunk();}
-          }else onErr(fail(xhr));
-        };
-        xhr.onerror=function(){onErr("החיבור ל-api.cloudinary.com נחסם — צריך לאשר אותו ברימון (הרשימה הלבנה)");};
-        xhr.ontimeout=function(){onErr("ההעלאה נתקעה — סרטון כבד מאוד"+(mb?" ("+mb+"MB)":"")+" או רשת איטית");};
-        var fd=new FormData();fd.append("file",blob);fd.append("upload_preset",MEDIA_UPLOAD.preset);
-        xhr.send(fd);
-      }catch(e){onErr((e&&e.message)||"שגיאה לא ידועה");}
-    }
-    if(onProg)onProg(0);
-    sendChunk();
-  }
   function uploadMedia(files){
-    if(!files||!files.length)return;
-    var arr=Array.prototype.slice.call(files),total=arr.length,done=0,prog=$("mediaProgress");
-    var hasVid=arr.some(function(f){return /^video\//.test(f.type);});
-    if(hasVid&&!cloudinaryOn()){alert("כדי להעלות סרטונים מהגלריה צריך חיבור חינמי לאחסון (Cloudinary — בלי תשלום). ראה את הוראות ההפעלה.");}
-    if(prog){prog.hidden=false;prog.textContent="מעלה 0/"+total+"…";}
-    function fin(){if(prog){prog.textContent="הועלו "+done+" מתוך "+total+" ✓";setTimeout(function(){prog.hidden=true;},2800);}}
-    function setP(i,pct){if(prog)prog.textContent="מעלה "+(i+1)+"/"+total+" — "+pct+"%";}
+    var arr=Array.prototype.slice.call(files||[]).filter(function(f){return LuachVideo.isVideo(f)||LuachVideo.isImage(f);}),total=arr.length,done=0,errs=[],prog=$("mediaProgress");
+    if(!total){if(files&&files.length)progress(prog,"אפשר להעלות רק תמונות וסרטונים",null,true);return;}
+    holdPage(true);
     function add(f,type,url){mediaList.push({id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:type,url:cldWeb(url),name:(f&&f.name)||"",createdAt:nowSync()});done++;saveMedia();}
+    function bad(f,msg){errs.push((f.name||"קובץ")+": "+msg);}
     function next(i){
-      if(i>=arr.length){fin();return;}
-      var f=arr[i],isImg=/^image\//.test(f.type),isVid=/^video\//.test(f.type);
-      if(!isImg&&!isVid){next(i+1);return;}
-      if(isImg){
-        // תמונות -> נשמרות ישירות בנתונים (base64), בלי שרת חיצוני — עובר סינון אינטרנט
-        setP(i,0);
-        compressBlob(f,function(blob){blobToDataURL(blob||f,function(d){add(f,"image",d);next(i+1);},function(){next(i+1);});});
+      if(i>=total){holdPage(false);
+        if(errs.length)progress(prog,(done?"עלו "+done+" מתוך "+total+". ":"")+"לא עלה: "+errs.join(" · "),null,true);
+        else{progress(prog,total===1?"הקובץ עלה ✓":"כל "+total+" הקבצים עלו ✓",100);setTimeout(function(){prog.hidden=true;},4000);}
+        return;}
+      var f=arr[i],pre=total>1?(i+1)+" מתוך "+total+" · ":"";
+      if(LuachVideo.isVideo(f)){
+        progress(prog,pre+"מתחיל להעלות סרטון…",0);
+        LuachVideo.upload(f,function(p,via){progress(prog,pre+upText(p,via),p);},function(url){add(f,"video",url);next(i+1);},function(msg){bad(f,msg);next(i+1);});
       }else{
-        // סרטונים -> Cloudinary (אם מוגדר)
-        if(cloudinaryOn())cloudUpload(f,function(p){setP(i,p);},function(url,rt){add(f,rt==="video"?"video":"image",url);next(i+1);},function(msg){if(prog)prog.textContent="שגיאה: "+(msg||"העלאה נכשלה");setTimeout(function(){next(i+1);},1400);});
-        else next(i+1);
+        // תמונות -> נשמרות ישירות בנתונים (base64), בלי שרת חיצוני — עובר סינון אינטרנט
+        progress(prog,pre+"מעלה תמונה…",Math.round(i/total*100));
+        compressBlob(f,function(blob){blobToDataURL(blob||f,function(d){add(f,"image",d);next(i+1);},function(){bad(f,"הקובץ לא נקרא");next(i+1);});});
       }
     }
     next(0);
@@ -1253,7 +1272,9 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     Array.prototype.forEach.call(document.querySelectorAll("#mediaModeChips [data-mm]"),function(b){b.addEventListener("click",function(){config.mediaMode=b.getAttribute("data-mm");updateMediaUI();saveConfig().then(function(){toast("מדיה: "+({off:"כבוי",single:"בודד",rotate:"סבב"}[config.mediaMode]||""));});});});
     Array.prototype.forEach.call(document.querySelectorAll("#mediaDwellChips [data-dw]"),function(b){b.addEventListener("click",function(){config.mediaDwell=+b.getAttribute("data-dw");updateMediaUI();saveConfig().then(function(){toast();});});});
     $("mediaFile").addEventListener("change",function(){uploadMedia(this.files);this.value="";});
-    $("dailyEnabled").addEventListener("change",function(){config.dailyVidEnabled=$("dailyEnabled").checked;saveConfig().then(function(){toast(config.dailyVidEnabled?"סרטון יומי הופעל ✓":"סרטון יומי כבוי");});});
+    $("mediaOn").addEventListener("click",function(){config.mediaMode=mediaList.length>1?"rotate":"single";updateMediaUI();saveConfig().then(function(){toast("המדיה מוצגת על המסך ✓");});});
+    $("dailyOn").addEventListener("click",function(){config.dailyVidEnabled=true;$("dailyEnabled").checked=true;updateOffNotes();saveConfig().then(function(){toast("סרטון יומי הופעל ✓");});});
+    $("dailyEnabled").addEventListener("change",function(){config.dailyVidEnabled=$("dailyEnabled").checked;updateOffNotes();saveConfig().then(function(){toast(config.dailyVidEnabled?"סרטון יומי הופעל ✓":"סרטון יומי כבוי");});});
     $("dailyFile").addEventListener("change",function(){uploadDaily(this.files&&this.files[0]);this.value="";});
     $("displayOff").addEventListener("change",function(){config.displayOff=$("displayOff").checked;saveConfig().then(function(){toast(config.displayOff?"המסך כובה ⏻":"המסך הודלק ✓");});});
     Array.prototype.forEach.call(document.querySelectorAll("#rebbeChips [data-rm]"),function(b){b.addEventListener("click",function(){config.rebbeMode=b.getAttribute("data-rm");updateRebbeUI();saveConfig().then(function(){toast("תמונת הרבי: "+({off:"כבוי",panel:"מעל השעון",background:"רקע מלא"}[config.rebbeMode]||""));});});});
@@ -1301,11 +1322,10 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       if(m.expiresAt){var ex=document.createElement("div");var dd=new Date(m.expiresAt),expired=Date.now()>m.expiresAt;ex.className="ex"+(expired?"":" soon");ex.textContent=(expired?"פג · ":"עד ")+dd.getDate()+"/"+(dd.getMonth()+1);mt.appendChild(ex);}
       var edit=document.createElement("button");edit.className="editb";edit.textContent="✎";
       edit.addEventListener("click",function(){txt.contentEditable="true";txt.focus();function done(){txt.contentEditable="false";txt.removeEventListener("blur",done);var t=(txt.textContent||"").trim();if(t&&t!==m.text){m.text=t;saveMsgs();}else txt.textContent=m.text;}txt.addEventListener("blur",done);txt.addEventListener("keydown",function(k){if(k.key==="Enter"){k.preventDefault();txt.blur();}});});
-      var del=document.createElement("button");del.className="trash";del.textContent="🗑";del.addEventListener("click",function(){messages=messages.filter(function(x){return x.id!==m.id;});saveMsgs();});
       it.appendChild(mt);row.appendChild(it);
       var urlM=(m.text||"").match(/https?:\/\/[^\s]+/i)||(m.text||"").match(/\bwww\.[^\s]+/i);
       if(urlM){var cp=document.createElement("button");cp.className="editb";cp.textContent="🔗";cp.title="העתק קישור";cp.addEventListener("click",function(){var u=urlM[0];if(/^www\./i.test(u))u="https://"+u;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast("הקישור הועתק ✓");},function(){prompt("העתק את הקישור:",u);});}else prompt("העתק את הקישור:",u);});row.appendChild(cp);}
-      row.appendChild(edit);row.appendChild(del);list.appendChild(row);
+      row.appendChild(edit);list.appendChild(swipeRow(row,"מחק את ההודעה",function(){messages=messages.filter(function(x){return x.id!==m.id;});saveMsgs();undo("ההודעה נמחקה",function(){messages.push(m);saveMsgs();});}));
     });
   }
   function updatePreview(){
@@ -1377,10 +1397,14 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       saveMsgs:function(o){return base.child("msgs").set(o);},
       saveMedia:function(o){return base.child("media").set(o);}
     };
+    LuachVideo.init(base,nowSync,mode==="display"&&!isPreview);
+    LuachRaffle.connect(base);
+    raffleBase=base;
     rtdb.ref(".info/serverTimeOffset").on("value",function(s){var off=s.val();if(typeof off==="number"){serverSkew=off;try{localStorage.setItem("board_skew",String(Math.round(off)));}catch(e){}}});
     /* השהיית "מתחבר…": ניתוקי websocket קצרים (רגילים לגמרי ב-Firebase, הנתונים לא אובדים) לא יוצגו כהתנתקות אלא אם נמשכו 9 שניות */
     var _connT=null;
     rtdb.ref(".info/connected").on("value",function(s){
+      connected=!!s.val();
       if(s.val()){ if(_connT){clearTimeout(_connT);_connT=null;} setStatus("מחובר ומסנכרן ✓",false); }
       else { if(_connT)clearTimeout(_connT); _connT=setTimeout(function(){setStatus("מתחבר…",true);},9000); }
     });
@@ -1401,7 +1425,13 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
         renderAdminMedia();
       }
     });
+    if(mode==="manage"){
+      base.child("status/videos").on("value",function(s){videoStates=s.val()||{};if(videoUrls().some(LuachVideo.isFb)){renderAdminMedia();renderDailyUI();}});
+      /* ניקוי סרטונים שנמחקו: רק אחרי שהרשימות העדכניות התקבלו */
+      Promise.all([base.child("media").once("value"),base.child("config").once("value")]).then(function(){setTimeout(function(){LuachVideo.cleanup(videoUrls);},3000);}).catch(function(){});
+    }
     if(mode==="display"&&!isPreview){
+      setInterval(keepVideos,2000);
       var st=base.child("status/display");
       rtdb.ref(".info/connected").on("value",function(s){if(s.val()){st.onDisconnect().set({online:false,ts:firebase.database.ServerValue.TIMESTAMP});st.set({online:true,ts:firebase.database.ServerValue.TIMESTAMP});}});
       setInterval(function(){st.update({online:true,ts:firebase.database.ServerValue.TIMESTAMP});},20000);
@@ -1411,6 +1441,9 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     }
   }
 
+  var raffleBase=null,connected=false;
+  LuachRaffle.init({admin:mode==="manage",isPreview:isPreview,now:nowSync,base:function(){return raffleBase;},connected:function(){return connected;},toast:toast,swipe:swipeRow,undo:undo,
+    blocked:function(){var n=new Date();return screenOffNow(n)||!!(config.shabbatMode&&isShabbat(n));},online:function(){return !!(lastScreen&&lastScreen.online&&Math.abs(nowSync()-(lastScreen.ts||0))<90000);}});
   loadCache();showMode();renderClock();setInterval(renderClock,250);initStore();
   window.addEventListener("hashchange",function(){location.reload();});
 })();
