@@ -4,6 +4,7 @@ var CACHE = "luach-v42";
 var CORE = [
   "./",
   "index.html",
+  "style.css",
   "hayomyom.js",
   "rebbe-1.js",
   "rebbe-3.js",
