@@ -13,10 +13,12 @@
     bar:{c:"#f5c400",f:"#241203",s:'<g transform="rotate(-12 120 104)"><rect x="20" y="72" width="118" height="64" rx="5" fill="#5b2a12"/><path d="M20 90h118M20 104h118M20 118h118" stroke="#e2b277" stroke-width="7"/><path d="M20 77q0-5 5-5h113v9H20z" fill="#7a3c1b"/><path d="M112 66l12 9-10 10 12 10-12 10 12 10-10 10 10 11 92 0V66z" fill="#d81e3a"/><path d="M206 66l12 6-8 9 8 9-8 9 8 9-8 9 8 9-8 7-4 3z" fill="#9d1026"/><path d="M118 72h88v10h-88z" fill="#fff" opacity=".28"/><circle cx="165" cy="102" r="20" fill="#fff"/><path d="M165 89v13l9 6" stroke="#d81e3a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'},
     folded:{c:"#6b3d1f",f:"#fff",s:'<g transform="rotate(-9 120 104)"><rect x="30" y="58" width="180" height="92" rx="30" fill="#5a2a12"/><g fill="none" stroke-linecap="round" stroke-width="8"><path d="M46 78q18-14 36 0t36 0 36 0 38 0" stroke="#8a4a24"/><path d="M42 96q18-14 36 0t36 0 36 0 48 0" stroke="#a9653a"/><path d="M42 114q18-14 36 0t36 0 36 0 48 0" stroke="#8a4a24"/><path d="M48 132q18-14 36 0t36 0 36 0 34 0" stroke="#a9653a"/></g><path d="M150 50h52q18 0 18 18v72q0 18-18 18h-52l10-14-10-14 10-13-10-13 10-13-10-14z" fill="#7a34c4"/><path d="M160 58h42q10 0 10 10v4h-50z" fill="#fff" opacity=".3"/></g><g fill="#7a3c1b"><rect x="34" y="166" width="18" height="6" rx="3" transform="rotate(14 43 169)"/><rect x="66" y="176" width="14" height="5" rx="2.5"/><rect x="96" y="170" width="16" height="6" rx="3" transform="rotate(-12 104 173)"/></g>'},
     fingers:{c:"#d3131f",f:"#fff",s:'<g transform="rotate(-8 120 100)"><g fill="#6b3416"><rect x="44" y="30" width="34" height="126" rx="9"/><rect x="82" y="30" width="34" height="126" rx="9"/><rect x="120" y="30" width="34" height="126" rx="9"/><rect x="164" y="22" width="34" height="126" rx="9" transform="rotate(9 181 85)"/></g><g fill="#a8643a"><rect x="50" y="36" width="8" height="60" rx="4"/><rect x="88" y="36" width="8" height="60" rx="4"/><rect x="126" y="36" width="8" height="60" rx="4"/><rect x="171" y="28" width="8" height="60" rx="4" transform="rotate(9 181 85)"/></g><path d="M36 100l12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 18 8v66q0 8-8 8H44q-8 0-8-8z" fill="#007d76"/><path d="M36 122h126v24H36z" fill="#ffe14d"/><path d="M36 160h126v6q0 8-8 8H44q-8 0-8-8z" fill="#00544f"/></g>'},
+    klikB:{c:"#c8202c",f:"#fff"},klikN:{c:"#d8301c",f:"#fff"},sababa:{c:"#0b7a43",f:"#fff"},
     gift:{c:"#b3206f",f:"#fff",s:'<rect x="52" y="82" width="136" height="92" rx="8" fill="#b3206f"/><rect x="42" y="60" width="156" height="32" rx="7" fill="#d93a8c"/><path d="M106 60h28v114h-28z" fill="#ffd23f"/><path d="M120 60q-46-2-44-26 6-18 26-6 14 10 18 32zM120 60q46-2 44-26-6-18-26-6-14 10-18 32z" fill="none" stroke="#ffd23f" stroke-width="12" stroke-linejoin="round"/>'}
   };
   function artFor(n){n=n||"";
-    if(/קליק/.test(n))return "klik";
+    if(/קליק/.test(n))return /נוגט/.test(n)?"klikN":/ביסקו/.test(n)?"klikB":"klik";
+    if(/סבבה/.test(n))return "sababa";
     if(/פחית|פנטה|קולה|ספרייט|שתי/.test(n))return "can";
     if(/פסק/.test(n))return "bar";
     if(/מקופלת/.test(n))return "folded";
@@ -24,11 +26,11 @@
     return "gift";}
   function svg(key){var ph=(window.LUACH_PRIZE_PHOTOS||{})[key];
     if(ph)return '<svg class="ph" viewBox="0 0 240 200" aria-hidden="true"><image href="'+ph+'" x="2" y="2" width="236" height="196"/></svg>';
-    return '<svg viewBox="0 0 240 200" aria-hidden="true">'+(ART[key]||ART.gift).s+'</svg>';}
+    return '<svg viewBox="0 0 240 200" aria-hidden="true">'+((ART[key]||ART.gift).s||ART.gift.s)+'</svg>';}
   var DEF_PRIZES=["קליק","פחית פנטה","פסק זמן","מקופלת","כיף כף"];
   /* פרס גדול (קליק, פחית): אחד על כל 3 שמות, בעיגול למעלה */
   var PER=3;
-  function isBig(n){var a=artFor(n);return a==="klik"||a==="can";}
+  function isBig(n){var a=artFor(n);return a==="klik"||a==="klikB"||a==="sababa"||a==="can";}
   function newSetup(){return {names:"",pace:"normal",sound:true,prizes:DEF_PRIZES.map(function(n,i){return {id:"p"+i,name:n,qty:0,big:isBig(n)};})};}
   function normSetup(s){var d=newSetup();if(!s||typeof s!=="object")return d;
     return {names:String(s.names||""),pace:PACE[s.pace]?s.pace:"normal",sound:s.sound!==false,
@@ -87,15 +89,18 @@
 @keyframes rfslam{from{transform:scale(1.7);opacity:0}to{transform:none;opacity:1}}\
 @keyframes rfdrop{from{transform:translateY(-60vh) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}\
 .rf-count{font-size:3.4vmin;font-weight:600;opacity:.95;transition:color .4s}\
-.rf-name{font-weight:800;line-height:1.08;text-align:center;max-width:92vw;margin:1vmin 0 3.4vmin;letter-spacing:-.015em;transition:color .4s}\
+.rf-name{font-weight:800;line-height:1.08;text-align:center;max-width:92vw;margin:.6vmin 0 4.4vmin;letter-spacing:-.015em;transition:color .4s}\
 .rf.won .rf-count,.rf.won .rf-name{color:var(--f)}\
 .rf-in .rf-name{animation:rfslam .5s cubic-bezier(.2,1.4,.4,1) both}\
-.rf-ticket{position:relative;width:86vmin;height:52vmin;background:#fff4da;color:#20102e;border-radius:3vmin;box-shadow:0 3vmin 7vmin rgba(0,0,0,.45);padding:2.2vmin 2.6vmin 2.6vmin;display:flex;flex-direction:column;transform:rotate(-2deg)}\
+.rf-ticket{position:relative;width:86vmin;height:52vmin;background:radial-gradient(70% 80% at 50% 55%,#28527d 0%,#10284a 48%,#040d22 100%);color:#e7bd78;border-radius:2.2vmin;box-shadow:0 3vmin 7vmin rgba(0,0,0,.5);padding:3vmin 3.4vmin 3.4vmin;display:flex;flex-direction:column;transform:rotate(-2deg)}\
 .rf-in .rf-ticket{animation:rfcard .75s cubic-bezier(.2,1.1,.3,1) both}\
 @keyframes rfcard{from{transform:translateY(90vh) rotate(24deg)}to{transform:rotate(-2deg)}}\
 .rf.won .rf-ticket{animation:none;transform:rotate(0) scale(1.05);transition:transform .5s cubic-bezier(.2,1.9,.4,1)}\
-.rf-tkh{display:flex;justify-content:space-between;font-weight:700;font-size:2.7vmin;padding:0 .6vmin 1.6vmin;border-bottom:.35vmin dashed rgba(32,16,46,.35);margin-bottom:1.8vmin}\
-.rf-win{position:relative;flex:1;min-height:0;border-radius:1.8vmin;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;gap:2vmin;padding:1vmin 3vmin}\
+.rf-ticket::before{content:"";position:absolute;inset:1.3vmin;border:.28vmin solid #c98f4e;border-radius:.6vmin;pointer-events:none}\
+.rf-tkh{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:3.3vmin;letter-spacing:.04em;height:6.4vmin;padding:0 2vmin;margin-bottom:1.2vmin}\
+.rf-tkh i{width:21vmin}\
+.rf-bow{position:absolute;left:50%;top:-3vmin;width:17vmin;margin-left:-8.5vmin;filter:drop-shadow(0 .8vmin 1vmin rgba(0,0,0,.45));z-index:2}\
+.rf-win{position:relative;z-index:1;flex:1;min-height:0;border-radius:1.2vmin;overflow:hidden;background:radial-gradient(60% 90% at 68% 50%,#5b93c0 0%,#1f4874 45%,#0a1c3b 100%);color:#fff;display:flex;align-items:center;justify-content:center;gap:2vmin;padding:1vmin 3vmin}\
 .rf-win svg{height:33vmin;flex:none;width:38vmin}\
 .rf-line svg.ph,.rf-win svg.ph{filter:drop-shadow(0 1vmin 1.2vmin rgba(0,0,0,.35))}\
 .rf-win svg.ph{height:36vmin;width:43vmin}\
@@ -111,12 +116,12 @@
 .rf-fin{justify-content:flex-start;padding:4vmin 4vmin 3vmin}\
 .rf-fin .rf-title{font-size:8vmin;margin-bottom:3vmin}\
 .rf-grid{flex:1;min-height:0;width:100%;display:grid;gap:1.4vmin;grid-auto-rows:1fr}\
-.rf-cell{min-width:0;min-height:0;background:#fff4da;color:#20102e;border-radius:1.6vmin;display:flex;align-items:center;gap:1vmin;padding:.6vmin 1.4vmin;border-inline-start:1.2vmin solid var(--c);overflow:hidden;animation:rfcell .45s cubic-bezier(.2,1.4,.4,1) both}\
+.rf-cell{min-width:0;min-height:0;background:radial-gradient(80% 120% at 78% 50%,#2b5884 0%,#122c50 55%,#081833 100%);color:#fff;box-shadow:inset 0 0 0 .22vmin #c98f4e;border-radius:1.2vmin;display:flex;align-items:center;gap:1vmin;padding:.6vmin 1.4vmin;border-inline-start:1.2vmin solid var(--c);overflow:hidden;animation:rfcell .45s cubic-bezier(.2,1.4,.4,1) both}\
 @keyframes rfcell{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}\
 .rf-cell svg{flex:none;height:min(92%,var(--a,13vmin));width:auto;aspect-ratio:6/5}\
 .rf-cell b,.rf-cell span{display:block;line-height:1.15;overflow:hidden;text-overflow:ellipsis}\
 .rf-cell b{font-weight:800}\
-.rf-cell span{font-weight:600;font-size:.72em}\
+.rf-cell span{color:#f3cf92;font-weight:600;font-size:.72em}\
 .rf-cell div{min-width:0;flex:1}\
 .rf-conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\
 @media (prefers-reduced-motion:reduce){.rf-rays{animation:none}}';
@@ -127,9 +132,11 @@
     el=document.createElement("div");el.className="rf";el.hidden=true;
     el.innerHTML='<div class="rf-flood"></div><div class="rf-rays"></div>\
 <div class="rf-page rf-intro"><div class="rf-title">הגרלת המצטיינים</div><div class="rf-sub"></div><div class="rf-line"></div></div>\
-<div class="rf-page rf-one"><div class="rf-count"></div><div class="rf-name"></div><div class="rf-ticket"><div class="rf-tkh"><span>כרטיס גירוד</span><span class="rf-no"></span></div><div class="rf-win"></div></div><div class="rf-rail"></div></div>\
+<div class="rf-page rf-one"><div class="rf-count"></div><div class="rf-name"></div><div class="rf-ticket"><div class="rf-tkh"><span>פנימי\'ה ש״ב</span><i></i><span>כרטיס גירוד</span></div><div class="rf-win"></div></div><div class="rf-rail"></div></div>\
 <div class="rf-page rf-fin"><div class="rf-title">כל הזוכים</div><div class="rf-grid"></div></div>\
 <canvas class="rf-conf" width="1280" height="720"></canvas>';
+    var bow=(window.LUACH_PRIZE_PHOTOS||{}).bow;
+    if(bow){var bi=document.createElement("img");bi.className="rf-bow";bi.alt="";bi.src=bow;q(".rf-ticket").appendChild(bi);}
     document.getElementById("display").appendChild(el);
     conf=q(".rf-conf").getContext("2d");
   }
@@ -148,9 +155,10 @@
     one.classList.remove("rf-in");void one.offsetWidth;one.classList.add("rf-in");
     q(".rf-count").textContent="מצטיין "+(i+1)+" מתוך "+show.items.length;
     var nm=q(".rf-name");nm.textContent=name;nm.style.fontSize=fit(name,14,7.5)+"vmin";
-    q(".rf-no").textContent="מס׳ "+(i+1);
     var w=q(".rf-win");w.innerHTML=svg(p.art)+'<div class="rf-pn"></div><canvas class="rf-foil" width="800" height="400"></canvas>'+COIN;
-    var pn=q(".rf-pn");pn.textContent=p.name;pn.style.fontSize=fit(p.name,8.4,5)+"vmin";
+    var pn=q(".rf-pn");pn.textContent=p.name;var pf=fit(p.name,8.4,5);pn.style.fontSize=pf+"vmin";pn.style.overflowWrap="normal";
+    while(pf>3&&(pn.scrollWidth>pn.clientWidth||pn.scrollHeight>w.clientHeight-8)){pf-=.2;pn.style.fontSize=pf+"vmin";}
+    pn.style.fontSize=(pf-.3)+"vmin";if(pf<=3)pn.style.overflowWrap="";
     foil=q(".rf-foil").getContext("2d");paintFoil();
     var rail=q(".rf-rail");rail.innerHTML="";
     for(var k=Math.max(0,i-4);k<i;k++){var c=document.createElement("div");c.className="rf-chip";c.appendChild(document.createTextNode(show.items[k].n.length>16?show.items[k].n.slice(0,15)+"…":show.items[k].n));c.insertAdjacentHTML("beforeend",svg(prizeOf(k).art));rail.appendChild(c);}
@@ -167,11 +175,11 @@
   }
   function paintFoil(){
     var W=800,H=400,g=foil.createLinearGradient(0,0,W,H);
-    [[0,"#aab0bf"],[.25,"#eef0f5"],[.5,"#b4bac8"],[.75,"#f4f5f8"],[1,"#a3a9b9"]].forEach(function(s){g.addColorStop(s[0],s[1]);});
+    [[0,"#b5803f"],[.25,"#f6dca6"],[.5,"#c99550"],[.75,"#fae6b9"],[1,"#ad7838"]].forEach(function(s){g.addColorStop(s[0],s[1]);});
     foil.globalCompositeOperation="source-over";foil.fillStyle=g;foil.fillRect(0,0,W,H);
-    foil.fillStyle="rgba(60,66,90,.13)";
+    foil.fillStyle="rgba(90,50,10,.14)";
     for(var y=0;y<H+40;y+=40)for(var x=(y/40%2)*20;x<W+40;x+=40){foil.beginPath();foil.moveTo(x,y-8);foil.lineTo(x+8,y);foil.lineTo(x,y+8);foil.lineTo(x-8,y);foil.fill();}
-    foil.fillStyle="#3c4160";foil.font='800 92px "Rubik","Heebo",sans-serif';foil.textAlign="center";foil.textBaseline="middle";foil.direction="rtl";foil.fillText("מה יש פה?",W/2,H/2+4);
+    foil.fillStyle="#3b2208";foil.font='800 92px "Rubik","Heebo",sans-serif';foil.textAlign="center";foil.textBaseline="middle";foil.direction="rtl";foil.fillText("מה יש פה?",W/2,H/2+4);
   }
   /* מסלול המטבע: זיגזג מלמעלה למטה. p בין 0 ל-1 */
   function coinAt(p){var L=7,k=p*L,i=Math.floor(k),f=k-i;f=f<.5?2*f*f:1-2*(1-f)*(1-f);return {x:20+760*(i%2?1-f:f),y:22+356*Math.min(1,(i+f)/L)};}

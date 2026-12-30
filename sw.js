@@ -26,6 +26,7 @@ var CORE = [
   "video.js",
   "prizes-1.js",
   "prizes-2.js",
+  "prizes-3.js",
   "raffle.js",
   "manifest.webmanifest",
   "apple-touch-icon.png",
