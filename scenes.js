@@ -13,17 +13,23 @@
   function split(t,n){var w=t.split(/\s+/),out=[],per=t.length/n,cur="",left=n;
     w.forEach(function(x){var c=cur?cur+" "+x:x;if(left>1&&cur&&(c.length>per*1.15||(cur.length>per*.75&&/[.:;!?]$/.test(cur)))){out.push(cur);cur=x;left--;}else cur=c;});out.push(cur);return out;}
   function page(b,i){return b.d.html(b.pages[i],b.pages.length>1?(i+1)+"/"+b.pages.length:"");}
+  /* הספרה הרחבה בגופן. מודדים שעות לפיה, כדי ששעה כמו 19:04 לא תיחתך בגודל שנקבע ב-17:11 */
+  var WD={};
+  function widest(b){var t=b.in.querySelector(".l")||b.in,c=getComputedStyle(t),k=c.fontFamily+c.fontWeight+fontsOk;if(WD[k])return WD[k];
+    var x=document.createElement("span"),m=0,w="0";x.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font-size:200px";t.appendChild(x);
+    for(var i=0;i<10;i++){x.textContent=""+i+i+i;if(x.offsetWidth>m){m=x.offsetWidth;w=""+i;}}t.removeChild(x);return WD[k]=w;}
+  function widen(b,h){if(b.d.text||!/>[^<]*\d/.test(h))return h;b.in.innerHTML=h;var w=widest(b);return h.replace(/>[^<]+/g,function(m){return m.replace(/\d/g,w);});}
   function fitBox(b){
     var d=b.d,t=d.text||"",min=d.min||30,max=d.max||90,n,i,s=0;
     for(n=1;n<=40;n++){b.pages=n===1?[t]:split(t,n);s=max;
-      for(i=0;i<b.pages.length&&s;i++){b.in.innerHTML=page(b,i);s=Math.min(s,best(b,min,Math.max(min,s)));}
+      for(i=0;i<b.pages.length&&s;i++){b.in.innerHTML=widen(b,page(b,i));s=Math.min(s,best(b,min,Math.max(min,s)));}
       if(s||!d.text)break;}
-    if(!s){for(s=min;s>9;s--){b.in.innerHTML=page(b,0);if(fits(b,s))break;}}
+    if(!s){for(s=min;s>9;s--){b.in.innerHTML=widen(b,page(b,0));if(fits(b,s))break;}}
     b.fs=s;b.pi=-1;
   }
   /* d: {html:function(text,pageNo), text, min, max}. מרעננים גודל רק כשהמבנה משתנה, לא בכל שנייה */
   function put(b,d,now){
-    b.d=d;var probe=d.html(d.text||"",""),sig=probe.replace(/\d/g,"0")+"|"+b.body.clientWidth+"x"+b.body.clientHeight+fontsOk;
+    b.d=d;var probe=d.html(d.text||"",""),sig=(d.text?probe:probe.replace(/\d/g,"0"))+"|"+b.body.clientWidth+"x"+b.body.clientHeight+fontsOk;
     if(sig!==b.sig){b.sig=sig;b.last="";fitBox(b);}
     if(b.pages.length>1&&b.raw!==d.text){fitBox(b);b.last="";}b.raw=d.text;
     var i=b.pages.length>1?Math.floor(now/PAGE)%b.pages.length:0,h=page(b,i);if(b.pages.length===1)b.pages[0]=d.text||"",h=page(b,0);
@@ -57,16 +63,16 @@
   var GAP=34;
   function len(d,k){return k==="msg"?d.msgs.join(" ").length:k==="hyy"?(d.hyy||"").length:k==="story"?((d.story||{}).s||"").length:0;}
   var NOTES={cols:[
-    {x:1376,w:478,k:["date","photo","msg"]},
-    {x:560,w:770,k:["clock","hyy","story"]},
-    {x:66,w:448,k:["ev","times","raf"]}],
+    {x:1412,w:482,k:["date","photo","msg"]},
+    {x:540,w:838,k:["clock","hyy","story"]},
+    {x:26,w:480,k:["ev","times","raf"]}],
     size:function(k,d,mv){if(mv&&k==='clock')return [300,.5];if(mv&&k==='times')return [190,.25];return {date:[200+(d.omer?80:0),0],photo:[330,1],msg:[150,.35+Math.min(1.6,len(d,k)/110)],clock:[270,.12],hyy:[180,.4+Math.min(3,len(d,k)/160)],story:[170,.4+Math.min(2.4,len(d,k)/170)],ev:[250,1],times:[190,1],raf:[150,.55]}[k];},
     tilt:{date:1.4,photo:-1.6,msg:1.1,clock:-.7,hyy:.6,story:-.6,ev:-1.6,times:1.2,raf:-1.1},pins:{date:"#2b62d9",msg:"#d92f2f",clock:"#d92f2f",hyy:"#1d9a55",story:"#e8a200",ev:"#1f1f27",times:"#d92f2f",raf:"#1f1f27"}};
   function layNotes(have,d){
     /* כשאין אירוע קרוב מסדרים מחדש, כדי שלא יישאר פתק ענק וריק */
     var mv=!have.ev&&!(have.raf&&have.times)&&have.story&&have.hyy,side=have.ev||(have.raf&&have.times)?null:mv?[["date","photo","msg"],["clock","hyy"],["times","raf","story"]]:have.msg?[["date","msg","raf"],["clock","hyy","story"],["photo","times"]]:[["date","times","raf"],["clock","hyy","story"],["photo"]];
     NOTES.cols.forEach(function(c,ci){
-      var ks=(side?side[ci]:c.k).filter(function(k){return have[k];}),H=1080-2*66-GAP*(ks.length-1),base=0,gr=0,y=66;
+      var ks=(side?side[ci]:c.k).filter(function(k){return have[k];}),H=1080-2*30-GAP*(ks.length-1),base=0,gr=0,y=30;
       ks.forEach(function(k){var s=NOTES.size(k,d,mv);base+=s[0];gr+=s[1];});
       ks.forEach(function(k){var s=NOTES.size(k,d,mv),h=gr?s[0]+(H-base)*s[1]/gr:H/ks.length;place(k,c.x,y,c.w,Math.round(h));y+=Math.round(h)+GAP;});
     });
