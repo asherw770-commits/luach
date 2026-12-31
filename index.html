@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Bellefair&family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;600;800;900&family=Rubik:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="scene-770.css">
 </head>
 <body>
 
@@ -183,7 +183,7 @@
       <div class="tabpage" data-page="design">
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,45,85,.16)">🎨</span><span>עיצוב המסך</span></div><div class="c-group">
           <div class="c-row"><span class="lbl">איך הלוח נראה<small id="viewNote"></small></span></div>
-          <div class="chips" id="viewChips" role="group" aria-label="איך הלוח נראה"><button type="button" data-view="">רגיל</button><button type="button" data-view="split">הכל יחד</button><button type="button" data-view="notes">לוח פתקים</button></div>
+          <div class="chips" id="viewChips" role="group" aria-label="איך הלוח נראה"><button type="button" data-view="">רגיל</button><button type="button" data-view="split">הכל יחד</button><button type="button" data-view="notes">לוח פתקים</button><button type="button" data-view="770">770</button></div>
           <div class="themes" id="themeGrid"></div>
           <div class="c-row"><span class="lbl">מעבר אוטומטי בין רקעים<small>מחליף רקע לפי זמן</small></span></div>
           <div class="chips" id="rotateChips"><button data-rot="0">כבוי</button><button data-rot="30">30 דק׳</button><button data-rot="60">שעה</button><button data-rot="360">6 שעות</button><button data-rot="1440">יום</button></div>
@@ -586,14 +586,15 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     var n=gal.length,img=document.getElementById("rPhoto"),dots=document.getElementById("rDots");
     if(img&&n){var idx=Math.floor(now.getTime()/12000)%n;if(img.getAttribute("data-src")!==gal[idx]){img.src=gal[idx];img.setAttribute("data-src",gal[idx]);img.classList.add("on");}if(dots){if(dots.childElementCount!==n){dots.innerHTML="";for(var i=0;i<n;i++)dots.appendChild(document.createElement("i"));}for(var j=0;j<dots.children.length;j++)dots.children[j].classList.toggle("on",j===idx);}}
   }
-  var VIEW_NOTE={"":"שעון גדול במרכז",split:"שעון, תמונות, אירוע היום והיום יום",notes:"לוח שעם עם כל המידע על פתקים"};
+  var VIEW_NOTE={"":"שעון גדול במרכז",split:"שעון, תמונות, אירוע היום והיום יום",notes:"לוח שעם עם כל המידע על פתקים","770":"בניין 770 בתלת־ממד: ביום, בשקיעה ובלילה לפי השעה"};
   function showView(){var v=config.richMode?(VIEW_NOTE[config.richStyle]?config.richStyle:"split"):"";$("viewNote").textContent=VIEW_NOTE[v];Array.prototype.forEach.call($("viewChips").children,function(b){var on=b.getAttribute("data-view")===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});}
   /* כל מה שהלוח יודע להציג, בשביל התצוגות המעוצבות */
+  function skyFor(now){var a=sunrise(now),b=sunset(now),t=now.getTime(),M=60000;if(!a||!b)return "night";a=a.getTime();b=b.getTime();if(t>a+25*M&&t<b-35*M)return "day";return t>a-40*M&&t<b+45*M?"dusk":"night";}
   function sceneData(now){
     var evs=isChanukah(now)?[]:dayEvents(now),hy=hayomYomFor(now),ks=config.ksShow?sofZmanKS(now):null,om=omerDay(now),cd=dailyCdMs(now),dm=config.dailyVidEnabled&&config.dailyVidUrl?dailyVidMinute():null;
     var up=(mediaList||[]).filter(function(m){return m&&(m.type==="image"||!m.type)&&m.url;}).map(function(m){return m.url;}),rp=rebbePhotoFor(now);
     var ev=evs.length?evs[Math.floor(now.getTime()/90000)%evs.length]:null;
-    return {now:now.getTime(),h:pad2(now.getHours()),m:pad2(now.getMinutes()),sec:((now.getSeconds()+now.getMilliseconds()/1000)/60*100).toFixed(2),dow:fDow?fDow.format(now):"",hdate:hebrewDate(now)||"",omer:om?omerNusach(om):"",
+    return {sky:skyFor(now),now:now.getTime(),h:pad2(now.getHours()),m:pad2(now.getMinutes()),sec:((now.getSeconds()+now.getMilliseconds()/1000)/60*100).toFixed(2),dow:fDow?fDow.format(now):"",hdate:hebrewDate(now)||"",omer:om?omerNusach(om):"",
       ks:ks?fmtHM(ks):"",lo:effectiveLightsOut()||"",daily:dm!=null?Math.floor(dm/60)+":"+pad2(dm%60):"",dailyIn:cd!=null?msToMMSS(cd):"",ev:computeEvent(now),raffle:window.LuachRaffle?LuachRaffle.countdown():null,
       msgs:activeMessages().map(function(m){return String(m.text||"").trim();}).filter(Boolean),hyy:hy&&hy.s&&config.hyyMode!=="off"?hy.s:"",story:ev?{t:ev.t||"",s:ev.s||""}:null,photos:up.length?up:rp?[rp]:[]};
   }
@@ -646,7 +647,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     elDisplay.classList.toggle("rich-on",richOn);
     var scene=richOn&&window.LuachScene&&LuachScene.has(config.richStyle),scv=document.getElementById("sceneView");
     elDisplay.classList.toggle("scene-on",!!scene);
-    if(scv){if(scene){scv.hidden=false;LuachScene.render(scv,config.richStyle,sceneData(now));}else if(!scv.hidden){scv.hidden=true;LuachScene.clear();}}
+    if(scv){document.body.style.background=scene?"#17110d":"";if(scene){scv.hidden=false;LuachScene.render(scv,config.richStyle,sceneData(now));}else if(!scv.hidden){scv.hidden=true;LuachScene.clear();}}
     if(rvEl){rvEl.hidden=!richOn||scene;if(richOn&&!scene){rvEl.className="rich style-split";renderRich(now);}}
     var dcd=document.getElementById("dailyCd");if(dcd){var cdms=dailyCdMs(now);if(cdms!=null){dcd.textContent="🎬 הסרטון היומי בעוד "+msToMMSS(cdms);dcd.hidden=false;}else dcd.hidden=true;}
     var h=now.getHours()+now.getMinutes()/60,loD=parseHM(loForDim()),dim=false;
