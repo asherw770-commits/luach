@@ -31,9 +31,9 @@
   /* פרס גדול (קליק, פחית): אחד על כל 3 שמות, בעיגול למעלה */
   var PER=3;
   function isBig(n){var a=artFor(n);return a==="klik"||a==="klikB"||a==="klikC"||a==="sababa"||a==="can";}
-  function newSetup(){return {names:"",cls:"",pace:"normal",sound:true,prizes:DEF_PRIZES.map(function(n,i){return {id:"p"+i,name:n,qty:0,big:isBig(n)};})};}
+  function newSetup(){return {names:"",at:0,cls:"",pace:"normal",sound:true,prizes:DEF_PRIZES.map(function(n,i){return {id:"p"+i,name:n,qty:0,big:isBig(n)};})};}
   function normSetup(s){var d=newSetup();if(!s||typeof s!=="object")return d;
-    return {names:String(s.names||""),cls:String(s.cls||""),pace:PACE[s.pace]?s.pace:"normal",sound:s.sound!==false,
+    return {names:String(s.names||""),at:+s.at||0,cls:String(s.cls||""),pace:PACE[s.pace]?s.pace:"normal",sound:s.sound!==false,
       prizes:s.noPrizes?[]:(Array.isArray(s.prizes)?s.prizes.filter(function(p){return p&&typeof p.name==="string";}).map(function(p,i){return {id:p.id||("p"+i),name:p.name,qty:Math.max(0,p.qty|0),big:typeof p.big==="boolean"?p.big:isBig(p.name)};}):d.prizes)};}
 
   /* ===== רשימה והגרלה ===== */
@@ -76,7 +76,9 @@
   function itemMs(){return PACE[show.pace]||PACE.normal;}
   function endOfItems(){return introMs()+show.items.length*itemMs();}
   function elapsed(){return ctx.now()-show.startAt;}
-  function running(){return !!(show&&show.on&&show.items&&show.items.length&&elapsed()>=-15000&&elapsed()<endOfItems()+HOLD);}
+  /* הזוכים נשארים על המסך עד כיבוי אורות. הגרלה שנעשתה מוקדם ביום לא תופסת את הלוח עד הלילה, רק רבע שעה */
+  function until(){var o=show.openAt||show.startAt,fin=show.startAt+endOfItems(),lo=ctx.lightsOut(dayStr(o));return lo>o&&lo-o<=2*36e5?Math.max(lo,fin+60000):Math.max(o,fin)+HOLD;}
+  function running(){return !!(show&&show.on&&show.items&&show.items.length&&elapsed()>=-15000&&ctx.now()<until());}
   function prizeOf(i){return show.prizes[show.items[i].p]||{name:"",art:"gift"};}
 
   /* ===== המסך ===== */
@@ -151,6 +153,9 @@
 .rf-chip{display:flex;align-items:center;gap:1vmin;background:#141233;color:#fff;border-radius:99px;padding:.7vmin 1vmin .7vmin 2.4vmin;font-size:2.7vmin;font-weight:600;white-space:nowrap}\
 .rf-chip svg{width:7vmin;height:5.8vmin}\
 .rf-fin{justify-content:flex-start;padding:2.6vmin 3vmin 1.6vmin}\
+.rf-now,.rf-ev{position:absolute;top:3.4vmin;font-family:"Heebo","Rubik",sans-serif;color:#fff6dc;font-variant-numeric:tabular-nums;text-shadow:0 .3vmin 1.2vmin rgba(0,0,0,.8);line-height:1.1}\
+.rf-now{right:4vmin;font-size:7.4vmin;font-weight:700}\
+.rf-ev{left:4vmin;text-align:left;font-size:2.9vmin;font-weight:500}.rf-ev b{display:block;font-size:5vmin;font-weight:700}.rf-ev[hidden]{display:none}\
 .rf-fin .rf-title{font-size:6.4vmin;margin-bottom:1.6vmin}\
 .rf-grid{flex:1;min-height:0;width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center;align-content:center}\
 .rf-cell{display:flex;flex-direction:column;align-items:center;animation:rfcell .45s cubic-bezier(.2,1.4,.4,1) both}\
@@ -204,7 +209,7 @@
 <div class="rf-page rf-intro"><div class="rf-title">הגרלת המצטיינים</div><div class="rf-sub"></div><div class="rf-line"></div></div>\
 <div class="rf-page rf-cls"><div class="rf-ct"></div><div class="rf-wall"></div></div>\
 <div class="rf-page rf-one"><div class="rf-dark"></div><div class="rf-stage"><canvas class="rf-wheel"></canvas><div class="rf-ticket"><div class="rf-pic"></div><div class="rf-win"></div></div></div><div class="rf-side"><div class="rf-face"></div><div class="rf-count"></div><div class="rf-name"></div><div class="rf-pn"></div><div class="rf-rail"></div></div></div>\
-<div class="rf-page rf-fin"><div class="rf-title">כל הזוכים</div><div class="rf-grid"></div></div>\
+<div class="rf-page rf-fin"><div class="rf-now" dir="ltr"></div><div class="rf-ev"><span></span><b dir="ltr"></b></div><div class="rf-title">כל הזוכים</div><div class="rf-grid"></div></div>\
 <canvas class="rf-conf" width="1280" height="720"></canvas>';
     if(window.LUACH_RAFFLE_BG){q(".rf-bg").style.backgroundImage='url("'+window.LUACH_RAFFLE_BG+'")';el.classList.add("scene");}
     var card=(window.LUACH_PRIZE_PHOTOS||{}).card;if(card)q(".rf-ticket").style.backgroundImage='url("'+card+'")';
@@ -392,20 +397,39 @@
   /* נקרא 4 פעמים בשנייה מהלוח. מחזיר true כשההגרלה תופסת את המסך */
   function sync(blocked){
     if(!ctx||admin)return false;
-    showCountdown();
+    showCountdown();if(!blocked)autoStart();
     var on=!blocked&&running()&&elapsed()>=0;if(!blocked&&running()&&elapsed()<endOfItems())audio();
+    if(on&&el&&elapsed()>=endOfItems())strip();
     if(on){if(!el)build();if(el.hidden){el.hidden=false;curKey="";lastFrame=0;bits=[];raf=requestAnimationFrame(frame);}}
     else if(el&&!el.hidden){el.hidden=true;cancelAnimationFrame(raf);bits=[];curKey="";hush();}
     return on;
   }
 
+  /* בזמן שהזוכים מוצגים ממשיכים לראות שעה, הפקדת טלפונים וכיבוי אורות */
+  function strip(){var d=new Date(ctx.now()),z=function(n){return (n<10?"0":"")+n;},h=z(d.getHours())+":"+z(d.getMinutes()),a=q(".rf-now"),b=q(".rf-ev"),e=ctx.event();if(a.textContent!==h)a.textContent=h;
+    b.hidden=!e;if(!e)return;var l=e.label||e.value,v=e.label?e.value:"";if(b.children[0].textContent!==l)b.children[0].textContent=l;if(b.children[1].textContent!==v)b.children[1].textContent=v;}
+
   /* ===== ספירה לאחור ביום שסומן ===== */
   var next=null;
   function at(date,time){var d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(date||""),t=/^(\d\d):(\d\d)$/.exec(time||"");return d&&t?new Date(+d[1],d[2]-1,+d[3],+t[1],+t[2]).getTime():0;}
+  /* ההגרלה תמיד 20 דקות לפני כיבוי אורות של אותו יום. אם שעת הכיבוי משתנה, גם ההגרלה זזה */
+  var BEFORE=20*60000,LATE=10*60000;
+  function drawAt(date){var lo=ctx.lightsOut(date);return lo?lo-BEFORE:0;}
+  function hm(ms){var d=new Date(ms),z=function(n){return (n<10?"0":"")+n;};return z(d.getHours())+":"+z(d.getMinutes());}
+  /* רשימה שכבר הוגרלה לא תוגרל שוב לבד. צריך להדביק רשימה חדשה או לאשר את הקיימת */
+  function stale(){return !!(rawShow&&rawShow.startAt&&(setup.at||0)<=rawShow.startAt);}
+  /* כשמגיעה השעה, המסך עצמו מתחיל את ההגרלה. אם יש כמה מסכים, רק אחד מצליח */
+  var autoAt=0,autoBusy=false,gotShow=false;
+  function autoStart(){
+    if(autoBusy||admin||ctx.isPreview||!next||!next.on||!ctx.base()||!ctx.connected()||!gotShow||!rawSetup||vs()!=="open")return;
+    var T=drawAt(next.date),now=ctx.now();if(!T||now<T||now>T+LATE||now-autoAt<4000||(rawShow&&rawShow.startAt>=T-18e5)||stale()||problem())return;
+    autoAt=now;autoBusy=true;
+    make().then(function(s){return ctx.base().child("raffle/show").transaction(function(cur){return cur&&cur.startAt>=T-18e5?undefined:s;});}).catch(function(){}).then(function(){autoBusy=false;});
+  }
   /* מה להציג עכשיו: מחרוזת זמן, "" כשהשעה הגיעה, או null כשאין מה להציג */
   function countdown(now){
-    if(!next||!next.on)return null;var T=at(next.date,next.time),F=at(next.date,next.from||"09:00");
-    if(!T||!F||now<F||now>T+36e5||F>=T)return null;
+    if(!next||!next.on)return null;var T=drawAt(next.date),F=at(next.date,"09:00");
+    if(!T||!F||now<F||now>T+LATE||F>=T)return null;
     if(show&&show.startAt>=T-18e5&&show.startAt<=now)return null; /* ההגרלה כבר התחילה */
     if(now>=T)return "";
     var s=Math.ceil((T-now)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=function(n){return (n<10?"0":"")+n;};
@@ -418,15 +442,17 @@
     cds.forEach(function(d){d.hidden=c===null;if(c===null)return;var a=d.children[1],b=d.children[2],t=c?"הגרלה בעוד":"ההגרלה תכף מתחילה";if(a.textContent!==t)a.textContent=t;if(b.textContent!==c)b.textContent=c;b.hidden=!c;});}
   function saveNext(){if(!ctx.base())return;ctx.base().child("raffle/next").set(next).catch(function(){ctx.toast("לא נשמר. בדוק את החיבור");});nextInfo();}
   function dayStr(ms){var d=new Date(ms),z=function(n){return (n<10?"0":"")+n;};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
-  function fillNext(){if(!$("raDay"))return;var n=next||{};$("raOn").checked=!!n.on;[["raDay",n.date||""],["raTime",n.time||""],["raFrom",n.from||"09:00"]].forEach(function(x){var e=$(x[0]);if(document.activeElement!==e)e.value=x[1];});nextInfo();}
-  function readNext(){next={on:$("raOn").checked,date:$("raDay").value,time:$("raTime").value,from:$("raFrom").value||"09:00"};}
-  function nextInfo(){var e=$("raNextI");if(!e)return;var n=next||{},T=at(n.date,n.time),F=at(n.date,n.from||"09:00"),now=ctx.now(),t;
-    if(!n.on)t="סמן את היום והשעה, והלוח יספור לאחור עד ההגרלה.";
-    else if(!n.date)t="בחר יום";else if(!n.time)t="בחר את שעת ההגרלה, אחרת אין למה לספור";
-    else if(F>=T)t="שעת ההגרלה צריכה להיות אחרי תחילת הספירה";
-    else if(now>T+36e5)t="היום הזה עבר. בחר יום חדש";
-    else t=(now>=F?"הספירה מופיעה עכשיו על הלוח, עד ":"הספירה תופיע על הלוח ב"+new Date(T).toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+", מ-"+(n.from||"09:00")+" עד ")+n.time+". את ההגרלה עצמה מתחילים מהכפתור למטה.";
-    if(e.textContent!==t)e.textContent=t;}
+  function fillNext(){if(!$("raDay"))return;var n=next||{},e=$("raDay");$("raOn").checked=!!n.on;if(document.activeElement!==e)e.value=n.date||"";nextInfo();}
+  function readNext(){next={on:$("raOn").checked,date:$("raDay").value};}
+  function nextInfo(){var e=$("raNextI");if(!e)return;var n=next||{},T=n.date?drawAt(n.date):0,F=at(n.date,"09:00"),now=ctx.now(),t,w="",ok=false;
+    if(!n.on)t="בחר יום, והלוח יספור לאחור מ-9:00. ההגרלה מתחילה לבד 20 דקות לפני כיבוי אורות.";
+    else if(!n.date)t="בחר יום";
+    else if(!T||F>=T)t="אין שעת כיבוי אורות מתאימה ליום הזה. בדוק אותה בלשונית זמנים";
+    else if(rawShow&&rawShow.startAt>=T-18e5)t="ההגרלה של היום הזה כבר נעשתה. בחר יום חדש";
+    else if(now>T+LATE)t="היום הזה עבר. בחר יום חדש";
+    else{t="ההגרלה תתחיל לבד ב"+new Date(T).toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+" ב-"+hm(T)+", 20 דקות לפני כיבוי אורות ("+hm(T+BEFORE)+"). "+(now>=F?"הספירה מופיעה עכשיו על הלוח.":"הספירה תופיע על הלוח באותו יום מ-9:00.");
+      var so=screenOpen(),p=problem();if(p)w="כדי שתתחיל לבד: "+p+".";else if(stale())w="הרשימה הזאת כבר הוגרלה. הדבק רשימה חדשה, או אשר אותה שוב.";else if(so===false)w="המסך עוד לא נפתח עם הקוד, ובלי זה ההגרלה לא תתחיל לבד.";else ok=true;}
+    if(e.textContent!==t)e.textContent=t;var x=$("raNextW");if(x.textContent!==w)x.textContent=w;x.hidden=!w;$("raSame").hidden=!(w&&stale()&&!problem());}
 
   /* הדפדפן חוסם קול עד שלוחצים פעם אחת במסך; המסך מדווח לניהול אם הקול באמת פועל */
   var snd=null,told="",audioState=null,testAt=0;
@@ -446,7 +472,7 @@
   function vs(){return window.LuachVault?LuachVault.state():"unsupported";}
   function flushSetup(){clearTimeout(saveT);if(!ctx.base())return Promise.resolve();
     if(vs()==="open")return LuachVault.enc({names:setup.names}).then(putSetup,function(){ctx.toast("לא נשמר. נסה שוב");});return putSetup(setup.x||null);}
-  function putSetup(x){setup.x=x;var s={x:x,pace:setup.pace,sound:setup.sound,prizes:setup.prizes,noPrizes:!setup.prizes.length};return ctx.base().child("raffle/setup").set(s).then(function(){dirty=false;}).catch(function(){ctx.toast("לא נשמר. בדוק את החיבור");});}
+  function putSetup(x){setup.x=x;var s={x:x,at:setup.at||0,pace:setup.pace,sound:setup.sound,prizes:setup.prizes,noPrizes:!setup.prizes.length};return ctx.base().child("raffle/setup").set(s).then(function(){dirty=false;}).catch(function(){ctx.toast("לא נשמר. בדוק את החיבור");});}
   var BLOCKED="הדפדפן במסך חוסם קול. לחץ פעם אחת עם העכבר על המסך עצמו ונסה שוב";
   function finished(){return !!(show&&show.items)&&(!show.on||elapsed()>=endOfItems());}
   function drawingNow(){return running()&&elapsed()<endOfItems();}
@@ -466,14 +492,18 @@
     if(!ctx.base()||!ctx.connected()){ctx.toast("אין חיבור ללוח. נסה שוב בעוד רגע");return;}
     if(show&&show.items&&givenCount()<show.items.length&&!confirm("ההגרלה הקודמת עוד לא סומנה כמחולקת עד הסוף. להתחיל חדשה במקומה?"))return;
     if(screenOpen()===false&&!confirm("הקוד עוד לא הוקלד במסך, ולכן לא יופיעו בו שמות ותמונות. להתחיל בכל זאת?"))return;
+    flushSetup();
+    make().then(function(s){return ctx.base().child("raffle/show").set(s);}).then(function(){ctx.toast(ctx.blocked()?"ההגרלה התחילה, אבל המסך כבוי עכשיו":"ההגרלה עולה על המסך");}).catch(function(){ctx.toast("ההגרלה לא נשלחה. נסה שוב");});
+  }
+  /* מגריל, ומחזיר את ההגרלה מוכנה לשליחה עם השמות מוצפנים */
+  function make(){
     var names=parseNames(setup.names),pr=setup.prizes.filter(function(p){return p.name.trim();}),res=draw(names.length,pr);
-    var s={id:"r"+Date.now().toString(36),on:true,startAt:ctx.now()+1500,pace:setup.pace,sound:setup.sound,
+    var s={id:"r"+Date.now().toString(36)+rnd(1e6).toString(36),on:true,startAt:ctx.now()+1500,pace:setup.pace,sound:setup.sound,
       prizes:pr.map(function(p){return {name:p.name.trim(),art:artFor(p.name)};}),items:names.map(function(n,i){return {n:n,p:res[i]};})};
     var all=classNames();
     if(all.length){s.items.forEach(function(it){var k=findIn(all,it.n);if(k<0||s.items.some(function(o){return o!==it&&o.c===k;}))k=all.push(it.n)-1;it.c=k;});s.all=all;}
-    flushSetup();
-    LuachVault.enc({n:names,c:s.all?s.items.map(function(it){return it.c;}):null,all:s.all||null}).then(function(x){
-      s.x=x;delete s.all;s.items=s.items.map(function(it){return {p:it.p};});return ctx.base().child("raffle/show").set(s);}).then(function(){ctx.toast(ctx.blocked()?"ההגרלה התחילה, אבל המסך כבוי עכשיו":"ההגרלה עולה על המסך");}).catch(function(){ctx.toast("ההגרלה לא נשלחה. נסה שוב");});
+    return LuachVault.enc({n:names,c:s.all?s.items.map(function(it){return it.c;}):null,all:s.all||null}).then(function(x){
+      s.x=x;s.openAt=s.startAt;delete s.all;s.items=s.items.map(function(it){return {p:it.p};});return s;});
   }
   function upd(o,msg){return ctx.base().child("raffle/show").update(o).then(function(){ctx.toast(msg);}).catch(function(){ctx.toast("לא נשלח. בדוק את החיבור");});}
   function givenCount(){var g=(show&&show.given)||{};return Object.keys(g).filter(function(k){return g[k];}).length;}
@@ -520,22 +550,23 @@
     pg.classList.add("ra");
     pg.innerHTML=
       '<div id="raRes" hidden>'+sec('תוצאות ההגרלה','<div class="c-row"><span class="lbl"><span id="raResT"></span><small id="raResS"></small></span></div><div id="raList"></div><div class="ra-go" style="display:flex;gap:8px"><button class="c-btn secondary" id="raAgain">הצג על המסך</button><button class="c-btn secondary" id="raCopy">העתק רשימה</button></div>')+'</div>'+
-      sec('יום ההגרלה','<div class="c-row"><span class="lbl">ספירה לאחור על הלוח</span><label class="sw"><input type="checkbox" id="raOn" aria-label="ספירה לאחור על הלוח"><span class="track"></span><span class="knob"></span></label></div><div class="ra-when"><label>יום<input class="c-input" type="date" id="raDay"></label><label>שעת ההגרלה<input class="c-input" type="time" id="raTime"></label><label>הספירה מתחילה<input class="c-input" type="time" id="raFrom" value="09:00"></label></div><div class="chips"><button type="button" id="raToday">היום</button><button type="button" id="raTom">מחר</button></div><div class="ra-info" id="raNextI" aria-live="polite"></div>')+
+      sec('יום ההגרלה','<div class="c-row"><span class="lbl">יש הגרלה<small>מתחילה לבד 20 דקות לפני כיבוי אורות</small></span><label class="sw"><input type="checkbox" id="raOn" aria-label="יש הגרלה"><span class="track"></span><span class="knob"></span></label></div><div class="ra-when"><label>באיזה יום<input class="c-input" type="date" id="raDay"></label></div><div class="chips"><button type="button" id="raToday">היום</button><button type="button" id="raTom">מחר</button></div><div class="ra-info" id="raNextI" aria-live="polite"></div><div class="ra-info" id="raNextW" style="color:var(--c-text);font-weight:600" aria-live="polite" hidden></div><div class="ra-info" id="raSame" hidden><button type="button" style="padding:0">זו הרשימה הנכונה</button></div>')+
       sec('תלמידי השיעור','<div id="raV"></div><div class="ra-info" id="raClsI" aria-live="polite"></div>')+
       sec('רשימת המצטיינים','<div class="addwrap"><textarea class="c-input" id="raNames" aria-label="רשימת המצטיינים" placeholder="הדבק כאן את הרשימה, שם בכל שורה"></textarea></div><div class="ra-info" id="raCount" aria-live="polite"></div>')+
       sec('פרסים','<div id="raPrizes"></div><div class="addwrap"><div class="addrow"><input class="c-input" id="raNew" aria-label="פרס חדש" placeholder="פרס חדש" maxlength="40"><button class="c-btn" id="raAdd">הוסף</button></div></div><div class="ra-info">פרס שמסומן "1 ל-3" יוצא פעם אחת על כל 3 שמות, בעיגול למעלה. השאר מקבלים מהפרסים האחרים. הכמות היא כמה יש לך, וריק זה ללא הגבלה.</div><div class="ra-info" id="raSplit" style="color:var(--c-text);font-weight:600" aria-live="polite"></div>')+
       sec('ההגרלה','<div class="c-row"><span class="lbl">קצב<small id="raDur"></small></span></div><div class="chips" id="raPace"><button data-p="normal">רגיל</button><button data-p="fast">מהיר</button></div><div class="c-row"><span class="lbl">צלילים</span><label class="sw"><input type="checkbox" id="raSound" aria-label="צלילים"><span class="track"></span><span class="knob"></span></label></div><div class="ra-info"><button type="button" id="raTest" style="padding:0">השמע צליל בדיקה במסך</button><div id="raTestI" aria-live="polite"></div></div><div class="ra-go"><button class="c-btn" id="raGo"></button><div class="ra-info" id="raWhy" style="padding:10px 0 0;text-align:center" aria-live="polite"></div></div>');
-    ["raDay","raTime","raFrom"].forEach(function(id){$(id).addEventListener("change",function(){if(id!=="raFrom"&&this.value)$("raOn").checked=true;readNext();saveNext();});});
+    $("raDay").addEventListener("change",function(){if(this.value)$("raOn").checked=true;readNext();saveNext();});
+    $("raSame").firstChild.addEventListener("click",function(){setup.at=ctx.now();saveSetup();});
     $("raOn").addEventListener("change",function(){if(this.checked&&!$("raDay").value)$("raDay").value=dayStr(ctx.now());readNext();saveNext();});
     [["raToday",0],["raTom",1]].forEach(function(x){$(x[0]).addEventListener("click",function(){var d=new Date(ctx.now());d.setDate(d.getDate()+x[1]);$("raDay").value=dayStr(d.getTime());$("raOn").checked=true;readNext();saveNext();});});
-    $("raNames").addEventListener("input",function(){setup.names=this.value;saveSetup();});
+    $("raNames").addEventListener("input",function(){setup.names=this.value;setup.at=ctx.now();saveSetup();});
     $("raAdd").addEventListener("click",addPrize);
     $("raNew").addEventListener("keydown",function(e){if(e.key==="Enter")addPrize();});
     Array.prototype.forEach.call($("raPace").children,function(b){b.addEventListener("click",function(){setup.pace=b.getAttribute("data-p");saveSetup();});});
     $("raSound").addEventListener("change",function(){setup.sound=this.checked;saveSetup();});
     $("raTest").addEventListener("click",function(){var at=ctx.now();testAt=at;ctx.base().child("raffle/test").set(at).then(function(){setTimeout(refresh,6500);refresh();}).catch(function(){ctx.toast("לא נשלח. בדוק את החיבור");});});
     $("raGo").addEventListener("click",function(){if(running())upd({on:false},"המסך חזר ללוח");else start();});
-    $("raAgain").addEventListener("click",function(){upd({on:true,startAt:ctx.now()-endOfItems()-2000},"התוצאות על המסך");});
+    $("raAgain").addEventListener("click",function(){upd({on:true,startAt:ctx.now()-endOfItems()-2000,openAt:ctx.now()},"התוצאות על המסך");});
     $("raCopy").addEventListener("click",function(){var t=resultsText();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ctx.toast("הרשימה הועתקה");},function(){prompt("העתק מכאן:",t);});else prompt("העתק מכאן:",t);});
     fillAdmin();setInterval(refresh,1000);
   }
@@ -655,12 +686,13 @@
   function takeSetup(v){
     rawSetup=v;var x=v&&v.x,keep=setup.names;(x&&vs()==="open"?LuachVault.dec(x):Promise.resolve(null)).catch(function(){return null;}).then(function(d){
       if(dirty||rawSetup!==v)return;setup=normSetup(v);setup.x=x||null;setup.names=d?String(d.names||""):x?"":keep;
-      var a=document.activeElement;if(a&&a.closest&&a.closest("#raPrizes")){refresh();return;}fillAdmin();});
+      var a=document.activeElement;if(!admin)return;if(a&&a.closest&&a.closest("#raPrizes")){refresh();return;}fillAdmin();});
   }
   function vaultChange(){
     photos={};if(vs()==="open")LuachVault.people().forEach(function(p){if(p.img)photos[words(p.n).join(" ")]=p.img;});
     if(rawShow&&rawShow.x&&vs()+LuachVault.salt()!==vaultChange.k)takeShow();
-    if(admin){if(rawSetup&&rawSetup.x&&vs()+LuachVault.salt()!==vaultChange.k&&!dirty)takeSetup(rawSetup);refresh();}
+    if(rawSetup&&rawSetup.x&&vs()+LuachVault.salt()!==vaultChange.k&&!dirty)takeSetup(rawSetup);
+    if(admin)refresh();
     vaultChange.k=vs()+LuachVault.salt();
   }
 
@@ -668,12 +700,12 @@
     init:function(c){ctx=c;admin=c.admin;setup=newSetup();if(window.LuachVault)LuachVault.init({admin:admin,isPreview:c.isPreview,now:c.now,change:vaultChange});if(admin)buildAdmin();},
     connect:function(base){
       if(window.LuachVault)LuachVault.connect(base);
-      base.child("raffle/show").on("value",function(s){rawShow=s.val();takeShow();});
+      base.child("raffle/show").on("value",function(s){rawShow=s.val();gotShow=true;takeShow();});
       if(admin)base.child("raffle/screens").on("value",function(s){screens=s.val()||{};refresh();});
       base.child("raffle/next").on("value",function(s){next=s.val();if(admin)fillNext();});
       if(admin)base.child("raffle/audio").on("value",function(s){audioState=s.val();refresh();});else base.child("raffle/test").on("value",function(s){soundTest(s.val());});
-      if(admin)base.child("raffle/setup").on("value",function(s){if(dirty)return;takeSetup(s.val());});
+      base.child("raffle/setup").on("value",function(s){if(dirty)return;takeSetup(s.val());});
     },
-    sync:sync,_t:{findIn:findIn,parseNames:parseNames,draw:draw,artFor:artFor,stockOf:stockOf}
+    sync:sync,countdown:function(){return ctx?countdown(ctx.now()):null;},_t:{findIn:findIn,parseNames:parseNames,draw:draw,artFor:artFor,stockOf:stockOf}
   };
 })();

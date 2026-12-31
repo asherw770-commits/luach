@@ -27,7 +27,7 @@ var CORE = [
   "prizes-1.js",
   "prizes-2.js",
   "prizes-3.js",
-  "music-1.js","music-2.js","music-3.js","music-4.js","music-5.js","music-6.js","music-7.js","music-8.js","music-9.js","sound.js","raffle-bg.js","raffle-font.js","gold-art-1.js","gold-art-2.js","gold.js","raffle-props.js","vault.js","wheel-art.js","wheel.js","raffle.js",
+  "music-1.js","music-2.js","music-3.js","music-4.js","music-5.js","music-6.js","music-7.js","music-8.js","music-9.js","sound.js","raffle-bg.js","raffle-font.js","gold-art-1.js","gold-art-2.js","gold.js","raffle-props.js","scenes.js","scenes.css","vault.js","wheel-art.js","wheel.js","raffle.js",
   "manifest.webmanifest",
   "apple-touch-icon.png",
   "icon-512.png",
