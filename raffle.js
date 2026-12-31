@@ -336,7 +336,6 @@
     foil.globalCompositeOperation="source-over";foil.fillStyle=g;foil.fillRect(0,0,W,H);
     foil.fillStyle="rgba(90,50,10,.14)";
     for(var y=0;y<H+40;y+=40)for(var x=(y/40%2)*20;x<W+40;x+=40){foil.beginPath();foil.moveTo(x,y-8);foil.lineTo(x+8,y);foil.lineTo(x,y+8);foil.lineTo(x-8,y);foil.fill();}
-    foil.fillStyle="#3b2208";foil.font='800 120px "Rubik","Heebo",sans-serif';foil.textAlign="center";foil.textBaseline="middle";foil.direction="rtl";foil.fillText("מה יש פה?",W/2,H/2+4);
   }
   /* מסלול המטבע: זיגזג מלמעלה למטה. p בין 0 ל-1 */
   function coinAt(p){var L=7,k=p*L,i=Math.floor(k),f=k-i;f=f<.5?2*f*f:1-2*(1-f)*(1-f);return {x:20+760*(i%2?1-f:f),y:30+560*Math.min(1,(i+f)/L)};}
