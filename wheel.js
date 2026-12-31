@@ -64,29 +64,35 @@
       g.globalAlpha=1;g.globalCompositeOperation="source-over";
       if(ok(art.pointer)){
         var f=(th/seg*3+.5)%1;if(f<0)f+=1; /* 0 = יתד עברה הרגע, 1 = עומדת לעבור */
-        var def=Math.abs(v)>9?.24+.05*Math.sin(t/9):f>.7?(f-.7)*1.15:Math.abs(v)>.05&&f<.3?-.07*Math.sin(f*31)*(1-f/.3):0;
+        /* אחרי שהיתד משתחררת המחוגה קופצת חזרה ורועדת לפי הזמן שעבר, כמו קפיץ */
+        var since=Math.abs(v)>.02?f*seg/3/Math.abs(v):9,def=Math.abs(v)>7?.22+.05*Math.sin(t/9):f>.7?.34*Math.sin((f-.7)/.3*Math.PI/2):.3*Math.exp(-since*16)*Math.cos(since*70);
         g.save();g.translate(CX+1.27*U,CY);g.rotate(-def);g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=16;g.shadowOffsetX=8;g.shadowOffsetY=16;g.drawImage(art.pointer,-.39*U,-.13*U,.5*U,.26*U);g.restore();}
       return true;}
 
     function hash(n){var x=Math.sin(n*91.7+4.1)*43758.5;return x-Math.floor(x);}
-    function rest(i,p){if(i<0)return .3*seg;return -((p+((i*7+3)%reps)*prizes.length)+(hash(i)-.5)*.1)*seg;}
-    /* הסיבוב: דחיפה, האטה ארוכה, ואז סיום מותח. x = מרחק מהפרס, ביחידות של שדה אחד; יתד עומדת על כל גבול (x=-0.5, 0.5).
-       0: זוחל לאט עד הפרס. 1: נתקע על היתד בשדה הקודם, רועד, ורק אז נופל לפרס. 2: עובר את הפרס, נתקע ביתד הבאה ומתגלגל חזרה. */
-    var END=[
-      {t:.6,x:-2.3,v:9,k:[[.8,-.8,3.2],[.9,-.42,2.600],[1,0,0]]},
-      {t:.56,x:-2.2,v:9.500,k:[[.76,-.53,.25],[.885,-.507,.15],[.915,-.40,5],[1,0,0]]},
-      {t:.58,x:-1.7,v:9.500,k:[[.8,.455,.2],[.875,.462,0],[.94,-.05,-2],[1,0,0]]}
-    ];
-    /* אף פעם לא אותו סיום פעמיים ברצף */
+    /* איפה בתוך השדה הגלגל נעצר: 1 = רגע אחרי שעבר יתד ונכנס לשדה, 2 = כמעט הגיע לשדה הבא, 0 = באמצע */
+    var STOP=[-.06,-.4,.35];
+    /* אף פעם לא אותה עצירה פעמיים ברצף */
     function style(i,salt){var a=0;for(var n=0;n<=i;n++){var h=hash(n+salt*13.7+.5);a=n===0?1+Math.floor(h*2):(a+1+Math.floor(h*2))%3;}return a;}
-    /* s: 0..1 מזמן הסיבוב, turns: סיבובים שלמים */
-    function angle(i,p,prev,s,turns,salt){
-      var a=rest(i-1,prev),b=rest(i,p),dl=(b-a)%TAU;if(dl<0)dl+=TAU;if(s<=0)return a;if(s>=1)return a+dl+TAU*turns;
-      var E=END[style(i,salt||0)],X=-(dl+TAU*turns)/seg,x;
-      if(s<E.t){var w=.05,U1=E.t-w/2,u=U1-(s<w?s*s/(2*w):s-w/2),C=(E.x-X-E.v*U1)/Math.pow(U1,3);x=E.x-E.v*u-C*u*u*u;}
-      else{var q=[E.t,E.x,E.v],r=null;for(var n=0;n<E.k.length;n++){r=E.k[n];if(s<=r[0])break;q=r;}
-        var h=r[0]-q[0],z=(s-q[0])/h,z2=z*z,z3=z2*z;x=(2*z3-3*z2+1)*q[1]+(z3-2*z2+z)*h*q[2]+(3*z2-2*z3)*r[1]+(z3-z2)*h*r[2];}
-      return a+dl+TAU*turns+x*seg;}
+    function rest(i,p,salt){if(i<0)return .3*seg;return -((p+((i*7+3)%reps)*prizes.length)-STOP[style(i,salt)]-(hash(i+salt)-.5)*.05)*seg;}
+    /* פיזיקה: דחיפה קצרה, ואז רק חיכוך, התנגדות אוויר ויתדות שמכופפות את המחוגה. אין כוח שמחזיר אחורה, לכן הגלגל רק מאט עד שהוא עומד.
+       מחשבים מהעצירה אחורה בזמן, כך שהגלגל תמיד מגיע בדיוק לפרס שהוגרל. */
+    var PUSH=.75,DT=.004,runs={};
+    function simulate(S,off,mu){ /* מחזיר כמה הגלגל עבר, ואת המיקום בכל רגע */
+      var n=Math.round((S-PUSH)/DT),q=new Float64Array(n+1),x=0,v=0,k;
+      for(k=1;k<=n;k++){var f=((off-x/seg)*3+.5)%1;if(f<0)f+=1;var c=f>.7?Math.sin((f-.7)/.3*Math.PI)/(1+v*v):0;v+=(mu*(1+1.6*c)+.13*v+.006*v*v)*DT;x+=v*DT;q[k]=x;}
+      return {q:q,n:n,all:x+v*PUSH/2,v:v};}
+    function run(i,p,prev,S,salt){
+      var key=[i,p,prev,S,salt].join();if(runs[key])return runs[key];
+      var a=rest(i-1,prev,salt),b=rest(i,p,salt),off=b/seg,dl=(b-a)%TAU,lo=.02,hi=3,mid,r,want;if(dl<0)dl+=TAU;
+      want=dl+TAU*Math.max(1,Math.round((simulate(S,off,(S>9?3.8:5)/S).all-dl)/TAU));
+      for(var n=0;n<34;n++){mid=(lo+hi)/2;r=simulate(S,off,mid);if(r.all<want)lo=mid;else hi=mid;}
+      r.a=a;r.end=a+want;r.k=want/r.all;r.S=S;return runs[key]=r;}
+    /* s: 0..1 מזמן הסיבוב, S: אורך הסיבוב בשניות */
+    function angle(i,p,prev,s,S,salt){
+      var r=run(i,p,prev,S,salt||0);if(s<=0)return r.a;if(s>=1)return r.end;
+      var t=s*S;if(t<PUSH){var z=t/PUSH;return r.a+r.k*r.v*PUSH*(z*z*z-z*z*z*z/2);}
+      var k=(S-t)/DT,m=Math.min(r.n-1,Math.floor(k));return r.end-r.k*(r.q[m]+(r.q[m+1]-r.q[m])*Math.min(1,k-m));}
     /* מחשב חלש: ציור ברזולוציה נמוכה יותר */
     function lite(){if(K<1)return;K=.62;cv.width=cv.height=Math.round(SIZE*K);}
     return {draw:draw,lite:lite,angle:angle,seg:seg,slots:N,ticks:function(th){return Math.floor(th/seg*3+.5);},style:style};

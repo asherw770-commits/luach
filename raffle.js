@@ -79,6 +79,16 @@
 .rf-rays{position:absolute;left:50%;top:52%;width:230vmax;height:230vmax;margin:-115vmax 0 0 -115vmax;background:repeating-conic-gradient(rgba(255,255,255,.07) 0 9deg,transparent 9deg 18deg);animation:rfspin 90s linear infinite;will-change:transform}\
 .rf.won .rf-rays{background:repeating-conic-gradient(rgba(255,255,255,.17) 0 9deg,transparent 9deg 18deg)}\
 @keyframes rfspin{to{transform:rotate(360deg)}}\
+.rf-bg{position:absolute;inset:0;background:center/cover no-repeat}\
+.rf-scrim,.rf-lamp{position:absolute;inset:0;pointer-events:none;display:none}\
+.rf.scene .rf-rays,.rf.scene .rf-flood{display:none}\
+.rf.scene .rf-scrim{display:block;background:linear-gradient(90deg,rgba(5,5,18,0) 28%,rgba(5,5,18,.42) 62%,rgba(5,5,18,.42))}\
+.rf.scene[data-p=intro] .rf-scrim,.rf.scene[data-p=fin] .rf-scrim{background:rgba(5,5,18,.62)}\
+.rf.scene .rf-lamp{display:block;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse 62% 95% at 27% 50%,var(--c),transparent 74%)}\
+.rf.scene.won .rf-lamp{opacity:.72}\
+.rf.scene .rf-name,.rf.scene .rf-title,.rf.scene .rf-count,.rf.scene .rf-sub{text-shadow:0 .4vmin 1.8vmin rgba(0,0,0,.75)}\
+.rf.scene.won .rf-count,.rf.scene.won .rf-name{color:#fff}\
+.rf.scene .rf-pn{background:var(--c);padding:.5vmin 4vmin 1vmin;border-radius:2vmin;box-shadow:0 1.4vmin 4vmin rgba(0,0,0,.5)}\
 .rf-page{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center}\
 .rf-page.on{display:flex}\
 .rf-title{font-weight:800;font-size:15vmin;line-height:1;letter-spacing:-.02em;text-align:center;animation:rfslam .6s cubic-bezier(.2,1.5,.4,1) both}\
@@ -136,11 +146,12 @@
   function build(){
     var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
     el=document.createElement("div");el.className="rf";el.hidden=true;
-    el.innerHTML='<div class="rf-flood"></div><div class="rf-rays"></div>\
+    el.innerHTML='<div class="rf-bg"></div><div class="rf-flood"></div><div class="rf-rays"></div><div class="rf-scrim"></div><div class="rf-lamp"></div>\
 <div class="rf-page rf-intro"><div class="rf-title">הגרלת המצטיינים</div><div class="rf-sub"></div><div class="rf-line"></div></div>\
 <div class="rf-page rf-one"><div class="rf-dark"></div><div class="rf-stage"><canvas class="rf-wheel"></canvas><div class="rf-ticket"><div class="rf-pic"></div><div class="rf-win"></div></div></div><div class="rf-side"><div class="rf-count"></div><div class="rf-name"></div><div class="rf-pn"></div><div class="rf-rail"></div></div></div>\
 <div class="rf-page rf-fin"><div class="rf-title">כל הזוכים</div><div class="rf-grid"></div></div>\
 <canvas class="rf-conf" width="1280" height="720"></canvas>';
+    if(window.LUACH_RAFFLE_BG){q(".rf-bg").style.backgroundImage='url("'+window.LUACH_RAFFLE_BG+'")';el.classList.add("scene");}
     var card=(window.LUACH_PRIZE_PHOTOS||{}).card;if(card)q(".rf-ticket").style.backgroundImage='url("'+card+'")';
     document.getElementById("display").appendChild(el);
     conf=q(".rf-conf").getContext("2d");
@@ -163,8 +174,8 @@
     if(!wheel||k>=1){cv.style.display="none";return;}
     cv.style.display="";var e=k*k,enter=i?1:1-Math.pow(1-cl(u/500),3);
     cv.style.transform="translate(-52%,-46%) translateX("+(-(e+1-enter)*110)+"vmin) rotate("+(-e*30)+"deg) scale("+(1+.16*ten).toFixed(4)+")";
-    var S=(SP1-SP0)*T,turns=Math.max(2,Math.round(S/2600)),p=used.indexOf(show.items[i].p),pr=i?used.indexOf(show.items[i-1].p):0;
-    function at(x){return wheel.angle(i,p,pr,(x-SP0*T)/S,turns,salt);}
+    var S=(SP1-SP0)*T,p=used.indexOf(show.items[i].p),pr=i?used.indexOf(show.items[i-1].p):0;
+    function at(x){return wheel.angle(i,p,pr,(x-SP0*T)/S,S/1000,salt);}
     var th=at(u),v=(at(u+8)-at(u-8))/.016;wheel.draw(th,v,t,cl((f-SP1-.01)/.02));
     if(f>SP0&&f<SP1&&ts0>slowAt){var dt=ts0-slowAt;slowAt=ts0;if(dt<400){slowN++;slowSum+=dt;if(slowN===45){if(slowSum/45>42)wheel.lite();slowN=slowSum=0;}}}
     var n=wheel.ticks(th);if(n!==lastTick){if(ts0-lastTickAt>42&&Math.abs(v)>.01){lastTickAt=ts0;var au=audio();if(au)au.tick(1-cl(Math.abs(v)/2.2));}lastTick=n;}
@@ -172,7 +183,7 @@
   var ts0=0,slowAt=0,slowN=0,slowSum=0;
   function f0(u,T){return u/T;}
   function cl(x){return x<0?0:x>1?1:x;}
-  function page(cls){["intro","one","fin"].forEach(function(p){q(".rf-"+p).classList.toggle("on",p===cls);});}
+  function page(cls){el.setAttribute("data-p",cls);["intro","one","fin"].forEach(function(p){q(".rf-"+p).classList.toggle("on",p===cls);});}
   function setColor(p){var a=ART[p.art]||ART.gift;el.style.setProperty("--c",a.c);el.style.setProperty("--f",a.f);}
   function fit(text,big,small){var n=text.length;return n<=9?big:n>=26?small:big-(big-small)*(n-9)/17;}
   function enterIntro(){
