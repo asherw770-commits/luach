@@ -27,7 +27,7 @@ var CORE = [
   "prizes-1.js",
   "prizes-2.js",
   "prizes-3.js",
-  "sound.js","raffle-bg.js","wheel-art.js","wheel.js","raffle.js",
+  "music-1.js","music-2.js","music-3.js","music-4.js","music-5.js","music-6.js","sound.js","raffle-bg.js","wheel-art.js","wheel.js","raffle.js",
   "manifest.webmanifest",
   "apple-touch-icon.png",
   "icon-512.png",
