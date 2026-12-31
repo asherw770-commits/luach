@@ -57,27 +57,39 @@
       g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,SIZE,SIZE);g.drawImage(back,0,0);
       g.save();g.beginPath();g.arc(CX,CY,DR-1,0,TAU);g.clip();g.drawImage(D,CX-DR,CY-DR);g.restore();
       /* היתדות לא מסתובבות סביב עצמן, כדי שהאור עליהן יישאר מאותו כיוון */
-      if(ok(art.peg)){var pw=.2*U;for(i=0;i<N*2;i++){a=th+(i/2+.25)*seg;x=CX+Math.cos(a)*.93*U;y=CY+Math.sin(a)*.93*U;g.drawImage(art.peg,x-pw/2+.02*U,y-pw/2+.02*U,pw,pw);}}
+      if(ok(art.peg)){var pw=.2*U;for(i=0;i<N*3;i++){a=th+(i/3+.5)*seg;x=CX+Math.cos(a)*.93*U;y=CY+Math.sin(a)*.93*U;g.drawImage(art.peg,x-pw/2+.02*U,y-pw/2+.02*U,pw,pw);}}
       if(ok(art.frame))g.drawImage(art.frame,0,0,SIZE,SIZE);
       g.globalCompositeOperation="lighter";
       for(i=0;i<BULBS;i++){a=(i+.5)*TAU/BULBS;var on=win>0?(Math.floor(t/180)+i)%2:(Math.floor(t/110)-i)%4;on=win>0?(on?1:.12):(on===0||on===-0?1:.3);g.globalAlpha=on;g.drawImage(glow,CX+Math.cos(a)*1.125*U-46,CY-Math.sin(a)*1.125*U-46,92,92);}
       g.globalAlpha=1;g.globalCompositeOperation="source-over";
       if(ok(art.pointer)){
-        var f=(-th/seg*2+.5)%1;if(f<0)f+=1;f=1-f; /* 0 = יתד עברה הרגע, 1 = עומדת לעבור */
-        var def=Math.abs(v)>9?.24+.05*Math.sin(t/9):f>.75?(f-.75)*1.2:Math.abs(v)>.05&&f<.3?-.07*Math.sin(f*31)*(1-f/.3):0;
+        var f=(th/seg*3+.5)%1;if(f<0)f+=1; /* 0 = יתד עברה הרגע, 1 = עומדת לעבור */
+        var def=Math.abs(v)>9?.24+.05*Math.sin(t/9):f>.7?(f-.7)*1.15:Math.abs(v)>.05&&f<.3?-.07*Math.sin(f*31)*(1-f/.3):0;
         g.save();g.translate(CX+1.27*U,CY);g.rotate(-def);g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=16;g.shadowOffsetX=8;g.shadowOffsetY=16;g.drawImage(art.pointer,-.39*U,-.13*U,.5*U,.26*U);g.restore();}
       return true;}
 
-    /* מיקום לאורך הסיבוב: האצה קצרה ואז דעיכה ארוכה, כמו גלגל שדוחפים ביד */
-    var AC=.09,TOT=AC/2+(1-AC)/3;
-    function pos(s){if(s<=0)return 0;if(s>=1)return 1;if(s<AC)return s*s/(2*AC)/TOT;var x=(s-AC)/(1-AC);return (AC/2+(1-AC)/3*(1-Math.pow(1-x,3)))/TOT;}
-    function jit(i){var x=Math.sin(i*91.7+4.1)*43758.5;return (x-Math.floor(x)-.5)*.2;}
-    function rest(i,p){if(i<0)return .3*seg;var r=(i*7+3)%reps;return -((p+r*prizes.length)+jit(i))*seg;}
-    /* זווית הגלגל בפריט i. p,prev: מספרי הפרסים של הפריט ושל קודמו */
-    function angle(i,p,prev,s,turns){var a=rest(i-1,prev),b=rest(i,p),dl=(b-a)%TAU;if(dl<0)dl+=TAU;return a+(dl+TAU*turns)*pos(s);}
+    function hash(n){var x=Math.sin(n*91.7+4.1)*43758.5;return x-Math.floor(x);}
+    function rest(i,p){if(i<0)return .3*seg;return -((p+((i*7+3)%reps)*prizes.length)+(hash(i)-.5)*.1)*seg;}
+    /* הסיבוב: דחיפה, האטה ארוכה, ואז סיום מותח. x = מרחק מהפרס, ביחידות של שדה אחד; יתד עומדת על כל גבול (x=-0.5, 0.5).
+       0: זוחל לאט עד הפרס. 1: נתקע על היתד בשדה הקודם, רועד, ורק אז נופל לפרס. 2: עובר את הפרס, נתקע ביתד הבאה ומתגלגל חזרה. */
+    var END=[
+      {t:.6,x:-2.3,v:9,k:[[.8,-.8,3.2],[.9,-.42,2.600],[1,0,0]]},
+      {t:.56,x:-2.2,v:9.500,k:[[.76,-.53,.25],[.885,-.507,.15],[.915,-.40,5],[1,0,0]]},
+      {t:.58,x:-1.7,v:9.500,k:[[.8,.455,.2],[.875,.462,0],[.94,-.05,-2],[1,0,0]]}
+    ];
+    /* אף פעם לא אותו סיום פעמיים ברצף */
+    function style(i,salt){var a=0;for(var n=0;n<=i;n++){var h=hash(n+salt*13.7+.5);a=n===0?1+Math.floor(h*2):(a+1+Math.floor(h*2))%3;}return a;}
+    /* s: 0..1 מזמן הסיבוב, turns: סיבובים שלמים */
+    function angle(i,p,prev,s,turns,salt){
+      var a=rest(i-1,prev),b=rest(i,p),dl=(b-a)%TAU;if(dl<0)dl+=TAU;if(s<=0)return a;if(s>=1)return a+dl+TAU*turns;
+      var E=END[style(i,salt||0)],X=-(dl+TAU*turns)/seg,x;
+      if(s<E.t){var w=.05,U1=E.t-w/2,u=U1-(s<w?s*s/(2*w):s-w/2),C=(E.x-X-E.v*U1)/Math.pow(U1,3);x=E.x-E.v*u-C*u*u*u;}
+      else{var q=[E.t,E.x,E.v],r=null;for(var n=0;n<E.k.length;n++){r=E.k[n];if(s<=r[0])break;q=r;}
+        var h=r[0]-q[0],z=(s-q[0])/h,z2=z*z,z3=z2*z;x=(2*z3-3*z2+1)*q[1]+(z3-2*z2+z)*h*q[2]+(3*z2-2*z3)*r[1]+(z3-z2)*h*r[2];}
+      return a+dl+TAU*turns+x*seg;}
     /* מחשב חלש: ציור ברזולוציה נמוכה יותר */
     function lite(){if(K<1)return;K=.62;cv.width=cv.height=Math.round(SIZE*K);}
-    return {draw:draw,lite:lite,angle:angle,seg:seg,slots:N,ticks:function(th){return Math.floor(th/seg*2+.5);}};
+    return {draw:draw,lite:lite,angle:angle,seg:seg,slots:N,ticks:function(th){return Math.floor(th/seg*3+.5);},style:style};
   }
   window.LuachWheel={create:create};
 })();

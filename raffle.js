@@ -3,7 +3,7 @@
    וכל מסך מצייר את ההצגה לפי השעה המסונכרנת — לכן כמה מסכים רצים יחד, וריענון באמצע ממשיך מאותו מקום. */
 (function(){
   "use strict";
-  var INTRO=6500,PACE={normal:11000,fast:7000},HOLD=15*60000,MAX_NAMES=80;
+  var INTRO=6500,PACE={normal:18500,fast:10500},HOLD=15*60000,MAX_NAMES=80;
   var ctx=null,setup=null,show=null,admin=false;
 
   /* ===== פרסים: ציורים מקוריים (לא לוגו של היצרן) וצבע לכל פרס ===== */
@@ -99,7 +99,8 @@
 .rf.won .rf-one .rf-ticket{animation:none;transform:rotate(0) scale(1.05);transition:transform .5s cubic-bezier(.2,1.9,.4,1)}\
 .rf-one{flex-direction:row-reverse;gap:3vmin}\
 .rf-stage{position:relative;flex:none;width:86vmin;height:100vmin;display:flex;align-items:center;justify-content:center}\
-.rf-wheel{position:absolute;left:50%;top:50%;width:105vmin;height:105vmin;transform:translate(-52%,-46%);will-change:transform}\
+.rf-wheel{position:absolute;left:50%;top:50%;width:105vmin;height:105vmin;transform:translate(-52%,-46%);transform-origin:92% 45.5%;will-change:transform}\
+.rf-dark{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 46% 50%,rgba(4,3,16,0) 0 18vmin,rgba(4,3,16,.86) 78vmin)}\
 .rf-side{position:relative;z-index:2;width:84vmin;display:flex;flex-direction:column;align-items:center;text-align:center}\
 .rf-pic{position:absolute;left:50%;top:75.500%;width:38%;height:25%;transform:translate(-50%,-50%)}\
 .rf-pic svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 .6vmin .8vmin rgba(0,0,0,.4))}\
@@ -137,7 +138,7 @@
     el=document.createElement("div");el.className="rf";el.hidden=true;
     el.innerHTML='<div class="rf-flood"></div><div class="rf-rays"></div>\
 <div class="rf-page rf-intro"><div class="rf-title">הגרלת המצטיינים</div><div class="rf-sub"></div><div class="rf-line"></div></div>\
-<div class="rf-page rf-one"><div class="rf-stage"><canvas class="rf-wheel"></canvas><div class="rf-ticket"><div class="rf-pic"></div><div class="rf-win"></div></div></div><div class="rf-side"><div class="rf-count"></div><div class="rf-name"></div><div class="rf-pn"></div><div class="rf-rail"></div></div></div>\
+<div class="rf-page rf-one"><div class="rf-dark"></div><div class="rf-stage"><canvas class="rf-wheel"></canvas><div class="rf-ticket"><div class="rf-pic"></div><div class="rf-win"></div></div></div><div class="rf-side"><div class="rf-count"></div><div class="rf-name"></div><div class="rf-pn"></div><div class="rf-rail"></div></div></div>\
 <div class="rf-page rf-fin"><div class="rf-title">כל הזוכים</div><div class="rf-grid"></div></div>\
 <canvas class="rf-conf" width="1280" height="720"></canvas>';
     var card=(window.LUACH_PRIZE_PHOTOS||{}).card;if(card)q(".rf-ticket").style.backgroundImage='url("'+card+'")';
@@ -155,19 +156,21 @@
     try{wheel=LuachWheel.create(cv,used.map(function(k){var p=show.prizes[k];return {color:(ART[p.art]||ART.gift).c,src:srcOf(p.art)};}));}catch(e){wheel=null;}
   }
   /* שלבי הפריט, כחלק מהזמן שלו: סיבוב, הדגשה, הכרטיס נכנס, גירוד, זכייה */
-  var SP0=.045,SP1=.49,OUT0=.57,SC0=.625,SC1=.75;
+  var SP0=.043,SP1=.65,OUT0=.715,SC0=.75,SC1=.84;
   function drawWheel(i,u,T,t){
+    var salt=show.startAt%97,sp=cl((f0(u,T)-SP0)/(SP1-SP0)),dk=q(".rf-dark"),ten=sp>=1?1-cl((f0(u,T)-SP1)/.012):cl((sp-.52)/.2);ten=ten*ten*(3-2*ten);dk.style.opacity=ten;
     var cv=q(".rf-wheel"),f=u/T,k=cl((f-OUT0)/.05);
     if(!wheel||k>=1){cv.style.display="none";return;}
     cv.style.display="";var e=k*k,enter=i?1:1-Math.pow(1-cl(u/500),3);
-    cv.style.transform="translate(-52%,-46%) translateX("+(-(e+1-enter)*110)+"vmin) rotate("+(-e*30)+"deg)";
-    var S=(SP1-SP0)*T,turns=Math.max(3,Math.round(S/900)),p=used.indexOf(show.items[i].p),pr=i?used.indexOf(show.items[i-1].p):0;
-    function at(x){return wheel.angle(i,p,pr,(x-SP0*T)/S,turns);}
+    cv.style.transform="translate(-52%,-46%) translateX("+(-(e+1-enter)*110)+"vmin) rotate("+(-e*30)+"deg) scale("+(1+.16*ten).toFixed(4)+")";
+    var S=(SP1-SP0)*T,turns=Math.max(2,Math.round(S/2600)),p=used.indexOf(show.items[i].p),pr=i?used.indexOf(show.items[i-1].p):0;
+    function at(x){return wheel.angle(i,p,pr,(x-SP0*T)/S,turns,salt);}
     var th=at(u),v=(at(u+8)-at(u-8))/.016;wheel.draw(th,v,t,cl((f-SP1-.01)/.02));
     if(f>SP0&&f<SP1&&ts0>slowAt){var dt=ts0-slowAt;slowAt=ts0;if(dt<400){slowN++;slowSum+=dt;if(slowN===45){if(slowSum/45>42)wheel.lite();slowN=slowSum=0;}}}
-    var n=wheel.ticks(th);if(n!==lastTick){if(ts0-lastTickAt>42&&v>.02){lastTickAt=ts0;tone(1500+Math.random()*200,0,.035,.13);}lastTick=n;}
+    var n=wheel.ticks(th);if(n!==lastTick){if(ts0-lastTickAt>42&&Math.abs(v)>.01){lastTickAt=ts0;var au=audio();if(au)au.tick(1-cl(Math.abs(v)/2.2));}lastTick=n;}
   }
   var ts0=0,slowAt=0,slowN=0,slowSum=0;
+  function f0(u,T){return u/T;}
   function cl(x){return x<0?0:x>1?1:x;}
   function page(cls){["intro","one","fin"].forEach(function(p){q(".rf-"+p).classList.toggle("on",p===cls);});}
   function setColor(p){var a=ART[p.art]||ART.gift;el.style.setProperty("--c",a.c);el.style.setProperty("--f",a.f);}
@@ -234,13 +237,6 @@
     bits=bits.filter(function(b){b.life-=k;b.vy+=b.g*k;b.vx*=Math.pow(.985,k);b.x+=b.vx*k;b.y+=b.vy*k;b.r+=b.vr*k;if(b.life<=0||b.y>760)return false;conf.save();conf.translate(b.x,b.y);conf.rotate(b.r);conf.fillStyle=b.c;conf.fillRect(-b.s/2,-b.s/3,b.s,b.s*.66);conf.restore();return true;});
   }
 
-  /* ===== צלילים (נוצרים בקוד) ===== */
-  var ac=null,noise=null;
-  function audio(){if(ctx.isPreview||!show.sound)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();var b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;}if(ac.state==="suspended")ac.resume().catch(function(){});return ac.state==="running"?ac:null;}catch(e){return null;}}
-  function tone(f,at,len,vol){var a=audio();if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.05);}
-  function scratchSound(sec){var a=audio();if(!a)return;var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=noise;s.loop=true;f.type="bandpass";f.frequency.value=3800;f.Q.value=.8;for(var i=0;i<7;i++){g.gain.setValueAtTime(.02,t+sec*i/7);g.gain.linearRampToValueAtTime(.16,t+sec*(i+.5)/7);g.gain.linearRampToValueAtTime(.02,t+sec*(i+1)/7);}s.connect(f);f.connect(g);g.connect(a.destination);s.start();s.stop(t+sec);}
-  function fanfare(){[523,659,784,1047].forEach(function(f,i){tone(f,i*.09,.5,.2);});tone(1319,.4,.9,.16);}
-
   var lastFrame=0;
   function frame(ts){
     raf=requestAnimationFrame(frame);
@@ -251,27 +247,31 @@
     key=show.id+key;
     if(key!==curKey){
       curKey=key;R={};
-      if(i>=0)enterItem(i);else if(t>=end){enterFinal();if(t-end<1500){burst({art:"klik"});fanfare();}}else{enterIntro();[392,523,659].forEach(function(f,n){tone(f,.1+n*.28,.4,.16);});}
+      if(i>=0)enterItem(i);else if(t>=end){enterFinal();hush();if(t-end<1500){burst({art:"klik"});}}else{enterIntro();hush();}
     }
     if(i>=0){
       var u=t-INTRO-i*T,s0=T*SC0,s1=T*SC1;ts0=ts;drawWheel(i,u,T,t);
-      if(u>=T*(OUT0+.02)&&!R.tk){R.tk=1;q(".rf-one").classList.add("rf-tk");tone(330,0,.18,.12);}
-      if(u>=s0&&!R.snd){R.snd=1;if(u<s0+500)scratchSound((s1-u)/1000);}
+      if(u>=T*(OUT0+.02)&&!R.tk){R.tk=1;q(".rf-one").classList.add("rf-tk");if(u<T*(OUT0+.08))cue("whoosh",0);}
+      if(u>=s0&&!R.snd){R.snd=1;if(u<s0+500){var sa=audio();if(sa)sa.scratch((s1-u)/1000);}}
       if(u>=s0)scratchTo(Math.min(1,(u-s0)/(s1-s0)));
       if(u>=s1&&revealed!==i){
         revealed=i;var p=prizeOf(i);setColor(p);el.classList.add("won");q(".rf-foil").style.opacity=0;q(".rf-coin").classList.remove("on");
-        if(u<s1+1000){burst(p);fanfare();}
+        if(u<s1+1000){burst(p);cue("win",(u-s1)/1000);}
       }
     }
+    /* פסקול: כל קטע מתחיל מהנקודה הנכונה גם אם המסך נכנס באמצע */
+    if(t<INTRO)once("intro",t/1000);
+    else if(i<0)once("end",(t-end)/1000);
+    else{var uu=t-INTRO-i*T;if(uu>=SP0*T&&uu<SP1*T)once("bed",(uu-SP0*T)/1000);else if(uu>=SP1*T&&uu<SP1*T+700)once("hit",(uu-SP1*T)/1000);}
     drawBits(k);
   }
   /* נקרא 4 פעמים בשנייה מהלוח. מחזיר true כשההגרלה תופסת את המסך */
   function sync(blocked){
     if(!ctx||admin)return false;
     showCountdown();
-    var on=!blocked&&running()&&elapsed()>=0;
+    var on=!blocked&&running()&&elapsed()>=0;if(!blocked&&running()&&elapsed()<endOfItems())audio();
     if(on){if(!el)build();if(el.hidden){el.hidden=false;curKey="";lastFrame=0;bits=[];raf=requestAnimationFrame(frame);}}
-    else if(el&&!el.hidden){el.hidden=true;cancelAnimationFrame(raf);bits=[];curKey="";}
+    else if(el&&!el.hidden){el.hidden=true;cancelAnimationFrame(raf);bits=[];curKey="";hush();}
     return on;
   }
 
@@ -304,11 +304,22 @@
     else t=(now>=F?"הספירה מופיעה עכשיו על הלוח, עד ":"הספירה תופיע על הלוח ב"+new Date(T).toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+", מ-"+(n.from||"09:00")+" עד ")+n.time+". את ההגרלה עצמה מתחילים מהכפתור למטה.";
     if(e.textContent!==t)e.textContent=t;}
 
+  /* הדפדפן חוסם קול עד שלוחצים פעם אחת במסך; המסך מדווח לניהול אם הקול באמת פועל */
+  var snd=null,told="",audioState=null,testAt=0;
+  function sound(){if(ctx.isPreview||!window.LuachSound)return null;try{if(!snd){snd=LuachSound.create();["pointerdown","keydown"].forEach(function(e){document.addEventListener(e,function(){snd.resume().then(tell);},true);});}}catch(e){return null;}if(!snd.running())snd.resume();return snd;}
+  function audio(){if(!show||!show.sound)return null;var s=sound();if(!s)return null;s.prep((SP1-SP0)*itemMs()/1000);if(show.id!==told&&elapsed()>1500){told=show.id;tell();}return s.running()?s:null;}
+  function tell(){if(!snd||admin||ctx.isPreview||!ctx.base())return;ctx.base().child("raffle/audio").set({ok:snd.running(),ts:ctx.now()}).catch(function(){});}
+  function cue(n,from){var s=audio();return !!s&&s.play(n,from);}
+  function once(n,from){if(!R["c"+n]&&cue(n,from))R["c"+n]=1;}
+  function hush(){if(snd)snd.stop();}
+  function soundTest(ts){if(!ts||ts===testAt||ctx.now()-ts>15000)return;testAt=ts;var s=sound();if(!s)return;s.prep(0);var n=0,iv=setInterval(function(){if(s.running()&&s.ready("win")){s.play("win",0);n=99;}if(++n>12){clearInterval(iv);tell();}},250);}
+
   /* ===== ניהול ===== */
   var saveT=null,dirty=false;
   function $(id){return document.getElementById(id);}
   function saveSetup(){dirty=true;clearTimeout(saveT);saveT=setTimeout(flushSetup,500);refresh();}
   function flushSetup(){clearTimeout(saveT);if(!ctx.base())return Promise.resolve();var s={names:setup.names,pace:setup.pace,sound:setup.sound,prizes:setup.prizes,noPrizes:!setup.prizes.length};return ctx.base().child("raffle/setup").set(s).then(function(){dirty=false;}).catch(function(){ctx.toast("לא נשמר. בדוק את החיבור");});}
+  var BLOCKED="הדפדפן במסך חוסם קול. לחץ פעם אחת עם העכבר על המסך עצמו ונסה שוב";
   function finished(){return !!(show&&show.items)&&(!show.on||elapsed()>=endOfItems());}
   function drawingNow(){return running()&&elapsed()<endOfItems();}
   function problem(){
@@ -370,7 +381,7 @@
       sec('יום ההגרלה','<div class="c-row"><span class="lbl">ספירה לאחור על הלוח</span><label class="sw"><input type="checkbox" id="raOn" aria-label="ספירה לאחור על הלוח"><span class="track"></span><span class="knob"></span></label></div><div class="ra-when"><label>יום<input class="c-input" type="date" id="raDay"></label><label>שעת ההגרלה<input class="c-input" type="time" id="raTime"></label><label>הספירה מתחילה<input class="c-input" type="time" id="raFrom" value="09:00"></label></div><div class="chips"><button type="button" id="raToday">היום</button><button type="button" id="raTom">מחר</button></div><div class="ra-info" id="raNextI" aria-live="polite"></div>')+
       sec('רשימת המצטיינים','<div class="addwrap"><textarea class="c-input" id="raNames" aria-label="רשימת המצטיינים" placeholder="הדבק כאן את הרשימה, שם בכל שורה"></textarea></div><div class="ra-info" id="raCount" aria-live="polite"></div>')+
       sec('פרסים','<div id="raPrizes"></div><div class="addwrap"><div class="addrow"><input class="c-input" id="raNew" aria-label="פרס חדש" placeholder="פרס חדש" maxlength="40"><button class="c-btn" id="raAdd">הוסף</button></div></div><div class="ra-info">פרס שמסומן "1 ל-3" יוצא פעם אחת על כל 3 שמות, בעיגול למעלה. השאר מקבלים מהפרסים האחרים. הכמות היא כמה יש לך, וריק זה ללא הגבלה.</div><div class="ra-info" id="raSplit" style="color:var(--c-text);font-weight:600" aria-live="polite"></div>')+
-      sec('ההגרלה','<div class="c-row"><span class="lbl">קצב<small id="raDur"></small></span></div><div class="chips" id="raPace"><button data-p="normal">רגיל</button><button data-p="fast">מהיר</button></div><div class="c-row"><span class="lbl">צלילים</span><label class="sw"><input type="checkbox" id="raSound" aria-label="צלילים"><span class="track"></span><span class="knob"></span></label></div><div class="ra-go"><button class="c-btn" id="raGo"></button><div class="ra-info" id="raWhy" style="padding:10px 0 0;text-align:center" aria-live="polite"></div></div>');
+      sec('ההגרלה','<div class="c-row"><span class="lbl">קצב<small id="raDur"></small></span></div><div class="chips" id="raPace"><button data-p="normal">רגיל</button><button data-p="fast">מהיר</button></div><div class="c-row"><span class="lbl">צלילים</span><label class="sw"><input type="checkbox" id="raSound" aria-label="צלילים"><span class="track"></span><span class="knob"></span></label></div><div class="ra-info"><button type="button" id="raTest" style="padding:0">השמע צליל בדיקה במסך</button><div id="raTestI" aria-live="polite"></div></div><div class="ra-go"><button class="c-btn" id="raGo"></button><div class="ra-info" id="raWhy" style="padding:10px 0 0;text-align:center" aria-live="polite"></div></div>');
     ["raDay","raTime","raFrom"].forEach(function(id){$(id).addEventListener("change",function(){if(id!=="raFrom"&&this.value)$("raOn").checked=true;readNext();saveNext();});});
     $("raOn").addEventListener("change",function(){if(this.checked&&!$("raDay").value)$("raDay").value=dayStr(ctx.now());readNext();saveNext();});
     [["raToday",0],["raTom",1]].forEach(function(x){$(x[0]).addEventListener("click",function(){var d=new Date(ctx.now());d.setDate(d.getDate()+x[1]);$("raDay").value=dayStr(d.getTime());$("raOn").checked=true;readNext();saveNext();});});
@@ -379,6 +390,7 @@
     $("raNew").addEventListener("keydown",function(e){if(e.key==="Enter")addPrize();});
     Array.prototype.forEach.call($("raPace").children,function(b){b.addEventListener("click",function(){setup.pace=b.getAttribute("data-p");saveSetup();});});
     $("raSound").addEventListener("change",function(){setup.sound=this.checked;saveSetup();});
+    $("raTest").addEventListener("click",function(){var at=ctx.now();testAt=at;ctx.base().child("raffle/test").set(at).then(function(){setTimeout(refresh,6500);refresh();}).catch(function(){ctx.toast("לא נשלח. בדוק את החיבור");});});
     $("raGo").addEventListener("click",function(){if(running())upd({on:false},"המסך חזר ללוח");else start();});
     $("raAgain").addEventListener("click",function(){upd({on:true,startAt:ctx.now()-endOfItems()-2000},"התוצאות על המסך");});
     $("raCopy").addEventListener("click",function(){var t=resultsText();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ctx.toast("הרשימה הועתקה");},function(){prompt("העתק מכאן:",t);});else prompt("העתק מכאן:",t);});
@@ -426,10 +438,11 @@
     $("raDur").textContent=n?"ההגרלה תימשך בערך "+(ms<90000?Math.round(ms/1000)+" שניות":Math.round(ms/60000)+" דקות"):"";
     var ps=setup.prizes.filter(function(p){return p.name.trim();}),nb=bigCount(n,ps),bg=ps.filter(function(p){return p.big;}),sm=ps.filter(function(p){return !p.big;});
     $("raSplit").textContent=n&&nb&&nb<n?"מתוך "+n+" שמות: "+nb+" יקבלו "+listNames(bg)+", ו-"+(n-nb)+" יקבלו "+listNames(sm)+".":"";
+    var ti=$("raTestI"),tx="";if(testAt){var got=audioState&&audioState.ts>testAt;tx=got?(audioState.ok?"המסך ניגן את הצליל. אם לא שמעת, בדוק את הרמקול ואת הכבל":BLOCKED):ctx.now()-testAt<6000?"שולח למסך":"המסך לא ענה. בדוק שהוא דלוק ומחובר";}if(ti.textContent!==tx)ti.textContent=tx;
     var go=$("raGo"),why=$("raWhy"),run=running(),pr=problem();
     go.textContent=run?(drawingNow()?"עצור והחזר את הלוח":"החזר את הלוח למסך"):"התחל הגרלה על המסך";
     go.classList.toggle("secondary",run);go.disabled=!run&&!!pr;
-    if(run){var i=Math.floor((elapsed()-INTRO)/itemMs());why.textContent=!drawingNow()?"התוצאות מוצגות על המסך":i<0?"ההגרלה מתחילה":"עכשיו על המסך: "+show.items[i].n+" ("+(i+1)+" מתוך "+show.items.length+")";}
+    if(run){var i=Math.floor((elapsed()-INTRO)/itemMs());why.textContent=(show.sound&&audioState&&!audioState.ok&&audioState.ts>show.startAt)?BLOCKED:!drawingNow()?"התוצאות מוצגות על המסך":i<0?"ההגרלה מתחילה":"עכשיו על המסך: "+show.items[i].n+" ("+(i+1)+" מתוך "+show.items.length+")";}
     else why.textContent=pr||(ctx.blocked()?"המסך כבוי עכשיו. הדלק אותו לפני ההגרלה":!ctx.online()?"המסך בקומה לא מחובר כרגע":"");
     renderResults();
   }
@@ -439,6 +452,7 @@
     connect:function(base){
       base.child("raffle/show").on("value",function(s){var v=s.val();show=v&&Array.isArray(v.items)&&Array.isArray(v.prizes)&&v.startAt?v:null;listKey="";if(admin)refresh();});
       base.child("raffle/next").on("value",function(s){next=s.val();if(admin)fillNext();});
+      if(admin)base.child("raffle/audio").on("value",function(s){audioState=s.val();refresh();});else base.child("raffle/test").on("value",function(s){soundTest(s.val());});
       if(admin)base.child("raffle/setup").on("value",function(s){if(dirty)return;setup=normSetup(s.val());var a=document.activeElement;if(a&&a.closest&&a.closest("#raPrizes")){refresh();return;}fillAdmin();});
     },
     sync:sync,_t:{parseNames:parseNames,draw:draw,artFor:artFor,stockOf:stockOf}
