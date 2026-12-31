@@ -1,6 +1,6 @@
 /* לוח הקומה — Service Worker: מאפשר ללוח לעבוד גם בלי אינטרנט (תצוגה, תאריכים, זמנים, היום יום).
    השעון/התאריך/הזמנים/היום יום מחושבים במכשיר, וכל נתוני היום-יום נמצאים ב-hayomyom.js — הכל נשמר במטמון. */
-var CACHE = "luach-v43";
+var CACHE = "luach-v44";
 var CORE = [
   "./",
   "index.html",
@@ -27,7 +27,7 @@ var CORE = [
   "prizes-1.js",
   "prizes-2.js",
   "prizes-3.js",
-  "music-1.js","music-2.js","music-3.js","music-4.js","music-5.js","music-6.js","music-7.js","music-8.js","music-9.js","sound.js","raffle-bg.js","raffle-font.js","gold-art-1.js","gold-art-2.js","gold.js","raffle-props.js","scenes.js","scenes.css","scenes-2.js","scene-770.css","scene-fonts.css","scene-770-day.js","scene-770-day-2.js","scene-770-dusk.js","scene-770-dusk-2.js","scene-770-night.js","scene-770-night-2.js","vault.js","wheel-art.js","wheel.js","raffle.js",
+  "music-1.js","music-2.js","music-3.js","music-4.js","music-5.js","music-6.js","music-7.js","music-8.js","music-9.js","sound.js","raffle-bg.js","raffle-font.js","gold-art-1.js","gold-art-2.js","gold.js","raffle-props.js","raffle-sign.js","scenes.js","scenes.css","scenes-2.js","scene-770.css","scene-fonts.css","scene-770-day.js","scene-770-day-2.js","scene-770-dusk.js","scene-770-dusk-2.js","scene-770-night.js","scene-770-night-2.js","vault.js","wheel-art.js","wheel-art-2.js","wheel.js","raffle.js",
   "manifest.webmanifest",
   "apple-touch-icon.png",
   "icon-512.png",
