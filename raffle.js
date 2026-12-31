@@ -107,7 +107,7 @@
 .rf-sub{font-size:4.6vmin;font-weight:600;margin-top:3vmin;color:#ffd23f}\
 .rf-ct{position:absolute;top:2vmin;left:0;right:0;height:9vmin;line-height:9vmin;text-align:center;font-weight:800;font-size:7vmin;letter-spacing:-.015em;text-shadow:0 .4vmin 1.8vmin rgba(0,0,0,.75)}\
 .rf-ct.in{animation:rfslam .5s cubic-bezier(.2,1.4,.4,1) both}\
-.rf-wall{position:absolute;inset:0}\
+.rf-wall{position:absolute;inset:0;transition:transform .7s ease}.rf-wall.up{transform:translateY(-5vmin)}\
 .rf-kid{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:transform .9s cubic-bezier(.5,0,.15,1),opacity .35s;will-change:transform,opacity}\
 .rf-kid i{display:block;position:absolute;left:0;right:0;top:0;border-radius:1.2vmin;overflow:hidden;background:linear-gradient(180deg,#2b4a86,#0c1a3c);box-shadow:inset 0 0 0 .22vmin rgba(243,207,146,.55),0 .8vmin 2vmin rgba(0,0,0,.45);transition:box-shadow .2s}\
 .rf-kid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}\
@@ -282,8 +282,9 @@
     show.items.forEach(function(it,i){var p=place(i,m,M,W,H-top-5,top+1,gap*1.8),s=M.w/L.w;var K=kids[it.c];if(!K)return;K.win=i;K.away="translate("+p.x+"vmin,"+p.y+"vmin) scale("+s+")";});
   }
   function drawClass(t){
-    var n=kids.length,m=show.items.length,ttl=t<CL_SCAN?"כל השיעור":t<CL_PICK?"מי המצטיינים?":m===1?"המצטיין":"המצטיינים";
-    if(ttl!==wall.title){wall.title=ttl;var h=q(".rf-ct");h.innerHTML="";golds=[];if(!gild(h,[ttl],{maxW:120,maxH:13,maxEm:15,step:32},t<CL_SCAN?0:t<CL_PICK?CL_SCAN:CL_PICK))h.textContent=ttl;h.classList.remove("in");void h.offsetWidth;h.classList.add("in");}
+    var n=kids.length,m=show.items.length,ttl=t<CL_SCAN?"":t<CL_PICK?"מי המצטיינים?":m===1?"המצטיין":"המצטיינים";
+    if(wall.up!==(t<CL_SCAN)){wall.up=t<CL_SCAN;q(".rf-wall").classList.toggle("up",wall.up);}
+    if(ttl!==wall.title){wall.title=ttl;var h=q(".rf-ct");h.innerHTML="";golds=[];if(ttl&&!gild(h,[ttl],{maxW:120,maxH:13,maxEm:15,step:32},t<CL_SCAN?0:t<CL_PICK?CL_SCAN:CL_PICK))h.textContent=ttl;h.classList.remove("in");void h.offsetWidth;h.classList.add("in");}
     var beat=Math.floor((t-CL_SCAN)/250),hot=t>=CL_SCAN&&t<CL_PICK?wall.scan[beat%20]:-1,hot2=hot>=0?wall.scan[(beat+9)%20]:-1;
     var each=(CL_OUT-CL_PICK-500)/m,shown=Math.floor((t-CL_PICK)/each);
     wall.order.forEach(function(k,at){
@@ -443,6 +444,7 @@
   function countdown(now){
     if(!next||!next.on)return null;var T=drawAt(next.date),F=at(next.date,"09:00");
     if(!T||!F||now<F||now>T+LATE||F>=T)return null;
+    if(rawSetup&&stale()&&!running())return null; /* הרשימה כבר הוגרלה ידנית, אז אין למה לספור */
     if(show&&show.startAt>=T-18e5&&show.startAt<=now)return null; /* ההגרלה כבר התחילה */
     if(now>=T)return "";
     var s=Math.ceil((T-now)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=function(n){return (n<10?"0":"")+n;};
@@ -490,7 +492,7 @@
   function finished(){return !!(show&&show.items)&&(!show.on||elapsed()>=endOfItems());}
   function drawingNow(){return running()&&elapsed()<endOfItems();}
   function problem(){
-    var v=vs();if(v==="unsupported")return "הדפדפן הזה לא תומך בהצפנה. פתח את הניהול בדפדפן מעודכן";if(v==="loading")return "מתחבר ללוח";if(v==="none")return "צור קודם קוד לתלמידים, למעלה";if(v==="locked")return "הקלד קודם את הקוד של התלמידים, למעלה";
+    var v=vs();if(v==="unsupported")return "הדפדפן הזה לא תומך בהצפנה. פתח את הניהול בדפדפן מעודכן";if(v==="loading")return "מתחבר ללוח";if(v==="none")return "צור קודם קוד, תחת תלמידי השיעור";if(v==="locked")return "הקלד קודם את הקוד, תחת תלמידי השיעור";
     var n=parseNames(setup.names).length,pr=setup.prizes.filter(function(p){return p.name.trim();});
     if(!n)return "הדבק קודם את רשימת השמות";
     if(n>MAX_NAMES)return "אפשר עד "+MAX_NAMES+" שמות בהגרלה אחת";
@@ -503,8 +505,10 @@
   function start(){
     var why=problem();if(why){ctx.toast(why);return;}
     if(!ctx.base()||!ctx.connected()){ctx.toast("אין חיבור ללוח. נסה שוב בעוד רגע");return;}
-    if(show&&show.items&&givenCount()<show.items.length&&!confirm("ההגרלה הקודמת עוד לא סומנה כמחולקת עד הסוף. להתחיל חדשה במקומה?"))return;
-    if(screenOpen()===false&&!confirm("הקוד עוד לא הוקלד במסך, ולכן לא יופיעו בו שמות ותמונות. להתחיל בכל זאת?"))return;
+    var n=parseNames(setup.names).length,ask=["להתחיל עכשיו על המסך הגרלה "+(n===1?"לשם אחד":"ל-"+n+" שמות")+"?"];
+    if(show&&show.items&&givenCount()<show.items.length)ask.push("ההגרלה הקודמת עוד לא סומנה כמחולקת עד הסוף, והחדשה תחליף אותה.");
+    if(screenOpen()===false)ask.push("הקוד עוד לא הוקלד במסך, ולכן לא יופיעו בו שמות ותמונות.");
+    if(!confirm(ask.join("\n\n")))return;
     flushSetup();
     make().then(function(s){return ctx.base().child("raffle/show").set(s);}).then(function(){ctx.toast(ctx.blocked()?"ההגרלה התחילה, אבל המסך כבוי עכשיו":"ההגרלה עולה על המסך");}).catch(function(){ctx.toast("ההגרלה לא נשלחה. נסה שוב");});
   }
@@ -562,12 +566,13 @@
     var st=document.createElement("style");st.textContent=ADMIN_CSS;document.head.appendChild(st);
     pg.classList.add("ra");
     pg.innerHTML=
+      sec('הגרלה עכשיו','<div class="c-row"><span class="lbl">להתחיל מיד<small>בלי לחכות לשעה. הרשימה והפרסים לפי מה שמוגדר כאן למטה</small></span></div><div class="ra-go"><button class="c-btn" id="raGo"></button><div class="ra-info" id="raWhy" style="padding:10px 0 0;text-align:center" aria-live="polite"></div></div>')+
       '<div id="raRes" hidden>'+sec('תוצאות ההגרלה','<div class="c-row"><span class="lbl"><span id="raResT"></span><small id="raResS"></small></span></div><div id="raList"></div><div class="ra-go" style="display:flex;gap:8px"><button class="c-btn secondary" id="raAgain">הצג על המסך</button><button class="c-btn secondary" id="raCopy">העתק רשימה</button></div>')+'</div>'+
       sec('יום ההגרלה','<div class="c-row"><span class="lbl">יש הגרלה<small>מתחילה לבד 20 דקות לפני כיבוי אורות</small></span><label class="sw"><input type="checkbox" id="raOn" aria-label="יש הגרלה"><span class="track"></span><span class="knob"></span></label></div><div class="ra-when"><label>באיזה יום<input class="c-input" type="date" id="raDay"></label></div><div class="chips"><button type="button" id="raToday">היום</button><button type="button" id="raTom">מחר</button></div><div class="ra-info" id="raNextI" aria-live="polite"></div><div class="ra-info" id="raNextW" style="color:var(--c-text);font-weight:600" aria-live="polite" hidden></div><div class="ra-info" id="raSame" hidden><button type="button" style="padding:0">זו הרשימה הנכונה</button></div>')+
       sec('תלמידי השיעור','<div id="raV"></div><div class="ra-info" id="raClsI" aria-live="polite"></div>')+
       sec('רשימת המצטיינים','<div class="addwrap"><textarea class="c-input" id="raNames" aria-label="רשימת המצטיינים" placeholder="הדבק כאן את הרשימה, שם בכל שורה"></textarea></div><div class="ra-info" id="raCount" aria-live="polite"></div>')+
       sec('פרסים','<div id="raPrizes"></div><div class="addwrap"><div class="addrow"><input class="c-input" id="raNew" aria-label="פרס חדש" placeholder="פרס חדש" maxlength="40"><button class="c-btn" id="raAdd">הוסף</button></div></div><div class="ra-info">פרס שמסומן "1 ל-3" יוצא פעם אחת על כל 3 שמות, בעיגול למעלה. השאר מקבלים מהפרסים האחרים. הכמות היא כמה יש לך, וריק זה ללא הגבלה.</div><div class="ra-info" id="raSplit" style="color:var(--c-text);font-weight:600" aria-live="polite"></div>')+
-      sec('ההגרלה','<div class="c-row"><span class="lbl">קצב<small id="raDur"></small></span></div><div class="chips" id="raPace"><button data-p="normal">רגיל</button><button data-p="fast">מהיר</button></div><div class="c-row"><span class="lbl">צלילים</span><label class="sw"><input type="checkbox" id="raSound" aria-label="צלילים"><span class="track"></span><span class="knob"></span></label></div><div class="ra-info"><button type="button" id="raTest" style="padding:0">השמע צליל בדיקה במסך</button><div id="raTestI" aria-live="polite"></div></div><div class="ra-go"><button class="c-btn" id="raGo"></button><div class="ra-info" id="raWhy" style="padding:10px 0 0;text-align:center" aria-live="polite"></div></div>');
+      sec('קצב וצלילים','<div class="c-row"><span class="lbl">קצב<small id="raDur"></small></span></div><div class="chips" id="raPace"><button data-p="normal">רגיל</button><button data-p="fast">מהיר</button></div><div class="c-row"><span class="lbl">צלילים</span><label class="sw"><input type="checkbox" id="raSound" aria-label="צלילים"><span class="track"></span><span class="knob"></span></label></div><div class="ra-info"><button type="button" id="raTest" style="padding:0">השמע צליל בדיקה במסך</button><div id="raTestI" aria-live="polite"></div></div>');
     $("raDay").addEventListener("change",function(){if(this.value)$("raOn").checked=true;readNext();saveNext();});
     $("raSame").firstChild.addEventListener("click",function(){setup.at=ctx.now();saveSetup();});
     $("raOn").addEventListener("change",function(){if(this.checked&&!$("raDay").value)$("raDay").value=dayStr(ctx.now());readNext();saveNext();});
@@ -680,7 +685,7 @@
     $("raSplit").textContent=n&&nb&&nb<n?"מתוך "+n+" שמות: "+nb+" יקבלו "+listNames(bg)+", ו-"+(n-nb)+" יקבלו "+listNames(sm)+".":"";
     var ti=$("raTestI"),tx="";if(testAt){var got=audioState&&audioState.ts>testAt;tx=got?(audioState.ok?"המסך ניגן את הצליל. אם לא שמעת, בדוק את הרמקול ואת הכבל":BLOCKED):ctx.now()-testAt<6000?"שולח למסך":"המסך לא ענה. בדוק שהוא דלוק ומחובר";}if(ti.textContent!==tx)ti.textContent=tx;
     var go=$("raGo"),why=$("raWhy"),run=running(),pr=problem();
-    go.textContent=run?(drawingNow()?"עצור והחזר את הלוח":"החזר את הלוח למסך"):"התחל הגרלה על המסך";
+    go.textContent=run?(drawingNow()?"עצור והחזר את הלוח":"החזר את הלוח למסך"):"התחל הגרלה עכשיו";
     go.classList.toggle("secondary",run);go.disabled=!run&&!!pr;
     if(run){var i=Math.floor((elapsed()-introMs())/itemMs());why.textContent=(show.sound&&audioState&&!audioState.ok&&audioState.ts>show.startAt)?BLOCKED:!drawingNow()?"התוצאות מוצגות על המסך":i<0?"ההגרלה מתחילה":"עכשיו על המסך: "+show.items[i].n+" ("+(i+1)+" מתוך "+show.items.length+")";}
     else why.textContent=pr||(ctx.blocked()?"המסך כבוי עכשיו. הדלק אותו לפני ההגרלה":!ctx.online()?"המסך בקומה לא מחובר כרגע":"");
