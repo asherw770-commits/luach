@@ -647,7 +647,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     elDisplay.classList.toggle("rich-on",richOn);
     var scene=richOn&&window.LuachScene&&LuachScene.has(config.richStyle),scv=document.getElementById("sceneView");
     elDisplay.classList.toggle("scene-on",!!scene);
-    if(scv){document.body.style.background=scene?"#17110d":"";if(scene){scv.hidden=false;LuachScene.render(scv,config.richStyle,sceneData(now));}else if(!scv.hidden){scv.hidden=true;LuachScene.clear();}}
+    if(scv){document.documentElement.style.background=document.body.style.background=scene?"#17110d":"";if(scene){scv.hidden=false;LuachScene.render(scv,config.richStyle,sceneData(now));}else if(!scv.hidden){scv.hidden=true;LuachScene.clear();}}
     if(rvEl){rvEl.hidden=!richOn||scene;if(richOn&&!scene){rvEl.className="rich style-split";renderRich(now);}}
     var dcd=document.getElementById("dailyCd");if(dcd){var cdms=dailyCdMs(now);if(cdms!=null){dcd.textContent="🎬 הסרטון היומי בעוד "+msToMMSS(cdms);dcd.hidden=false;}else dcd.hidden=true;}
     var h=now.getHours()+now.getMinutes()/60,loD=parseHM(loForDim()),dim=false;
