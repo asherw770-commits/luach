@@ -91,12 +91,12 @@
     st.transformOrigin="0 0";st.transform="matrix3d("+m.map(function(v){return v.toFixed(8);}).join(",")+")";
   }
   function flat(k){var st=boxes[k].el.style;st.transform="";st.transformOrigin="";}
-  var STY={},SKY={},skyNow="",skyTry=0;window.LuachSky=function(k,u){SKY[k]=u;};
+  var STY={},SKY={},SP={},skyNow="",skyTry=0;window.LuachSky=function(k,u,i){var p=SP[k]=SP[k]||[];p[i||0]=u;if(p[0]&&p[1])SKY[k]=p[0]+p[1];};
   function sky(k){
     if(k===skyNow)return;
     if(SKY[k]){skyNow=k;root.setAttribute("data-sky",k);var u="url("+SKY[k]+")";back.style.backgroundImage=u;stage.style.backgroundImage=u;return;}
     if(Date.now()-skyTry<20000)return;skyTry=Date.now();
-    var s=document.createElement("script");s.src="scene-770-"+k+".js";s.onload=function(){skyTry=0;if(root)sky(k);};document.head.appendChild(s);
+    ["","-2"].forEach(function(n){var s=document.createElement("script");s.src="scene-770-"+k+n+".js";s.onload=function(){if(SKY[k]){skyTry=0;if(root)sky(k);}};document.head.appendChild(s);});
   }
 
   /* ===== במה ===== */

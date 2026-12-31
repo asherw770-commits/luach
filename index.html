@@ -287,7 +287,9 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
 <script src="gold-art-2.js"></script>
 <script src="gold.js"></script>
 <script src="raffle-props.js"></script>
+<script src="raffle-sign.js"></script>
 <script src="wheel-art.js"></script>
+<script src="wheel-art-2.js"></script>
 <script src="wheel.js"></script>
 <script src="scenes.js"></script><script src="scenes-2.js"></script>
 <script src="vault.js"></script>
@@ -493,10 +495,14 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   if(window.REBBE_CHANUKAH){["Kislev-25","Kislev-26","Kislev-27","Kislev-28","Kislev-29","Kislev-30","Tevet-1","Tevet-2","Tevet-3"].forEach(function(k){REBBE_DATED[k]=window.REBBE_CHANUKAH;});}
   function rebbeHiddenArr(){return String(config.rebbeHide||"").split(",").map(function(x){return parseInt(x,10);}).filter(function(x){return !isNaN(x);});}
   function rebbeActivePhotos(){var hid=rebbeHiddenArr();var act=[];for(var i=0;i<REBBE_PHOTOS.length;i++){if(hid.indexOf(i)<0)act.push(REBBE_PHOTOS[i]);}return act.length?act:REBBE_PHOTOS.slice();}
+  /* תמונות קטנות נמתחות ונראות מטושטשות על מסך גדול. מודדים כל תמונה, ועל המסך מציגים רק את החדות (אם יש לפחות שלוש) */
+  var photoW={};
+  REBBE_PHOTOS.forEach(function(u,i){var im=new Image();im.onload=function(){photoW[i]=Math.max(im.naturalWidth,im.naturalHeight);};im.src=u;});
+  function rebbeSharpPhotos(){var hid=rebbeHiddenArr(),a=[];REBBE_PHOTOS.forEach(function(u,i){if(hid.indexOf(i)<0&&!(photoW[i]<900))a.push(u);});return a.length>=3?a:rebbeActivePhotos();}
   function rebbePhotoFor(d){
     if(!REBBE_PHOTOS.length)return "";
     var p=hebParts(d);if(p){var k=p.mon+"-"+p.day;if(REBBE_DATED[k])return REBBE_DATED[k];}
-    var act=rebbeActivePhotos(),n=act.length;
+    var act=rebbeSharpPhotos(),n=act.length;
     var di=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
     return act[((di%n)+n)%n];
   }
@@ -582,7 +588,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     var hy=hayomYomFor(now),rhy=document.getElementById("rHyy");
     if(rhy){if(hy&&hy.s){document.getElementById("rHyyDate").textContent=hebrewDate(now);document.getElementById("rHyyText").textContent=hy.s;rhy.hidden=false;}else rhy.hidden=true;}
     /* גלריית התמונות ב"הכל יחד": קודם כל התמונות שהועלו (board/media), ואם אין — תמונות הרבי כגיבוי. */
-    var gal=(function(){var im=(mediaList||[]).filter(function(m){return m&&(m.type==="image"||!m.type)&&m.url;}).map(function(m){return m.url;});return im.length?im:REBBE_PHOTOS;})();
+    var gal=(function(){var im=(mediaList||[]).filter(function(m){return m&&(m.type==="image"||!m.type)&&m.url;}).map(function(m){return m.url;});return im.length?im:rebbeSharpPhotos();})();
     var n=gal.length,img=document.getElementById("rPhoto"),dots=document.getElementById("rDots");
     if(img&&n){var idx=Math.floor(now.getTime()/12000)%n;if(img.getAttribute("data-src")!==gal[idx]){img.src=gal[idx];img.setAttribute("data-src",gal[idx]);img.classList.add("on");}if(dots){if(dots.childElementCount!==n){dots.innerHTML="";for(var i=0;i<n;i++)dots.appendChild(document.createElement("i"));}for(var j=0;j<dots.children.length;j++)dots.children[j].classList.toggle("on",j===idx);}}
   }
@@ -652,7 +658,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     var dcd=document.getElementById("dailyCd");if(dcd){var cdms=dailyCdMs(now);if(cdms!=null){dcd.textContent="🎬 הסרטון היומי בעוד "+msToMMSS(cdms);dcd.hidden=false;}else dcd.hidden=true;}
     var h=now.getHours()+now.getMinutes()/60,loD=parseHM(loForDim()),dim=false;
     if(config.nightDim&&loD&&!onShab){var loH=loD.h+loD.m/60;dim=(h>=loH)||(h<DIM_END_H);}
-    elDisplay.classList.toggle("dimmed",dim);applyBrightness();
+    elDisplay.classList.toggle("dimmed",dim);applyBrightness();fitScreen();
     var scEl=document.getElementById("screenOff");if(scEl)scEl.classList.toggle("on",screenOffNow(now));
     var rafOn=!!window.LuachRaffle&&LuachRaffle.sync(screenOffNow(now)||onShab);document.body.classList.toggle("bg-still",rafOn||!!scene);
     if(rafOn){if(mediaActive)stopMedia();if(dailyPlaying)endDaily(null);var _bs=$("bcStage");if(_bs&&_bcKey){destroyHls();_bs.innerHTML="";_bcKey="";$("bcShow").classList.remove("on");}}
@@ -895,16 +901,22 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(typeof url!=="string"||url.indexOf("res.cloudinary.com")<0)return url;
     var isVid=url.indexOf("/video/upload/")>=0,seg=isVid?"/video/upload/":(url.indexOf("/image/upload/")>=0?"/image/upload/":"/upload/");
     var i=url.indexOf(seg);if(i<0)return url;
-    var fmt=isVid?"f_mp4,q_auto":"f_jpg,q_auto";
+    var fmt=isVid?"f_mp4,q_auto":"f_jpg,q_auto:best";
     var after=url.slice(i+seg.length).replace(/^f_[^\/]*\//,"");
     return url.slice(0,i+seg.length)+fmt+"/"+after;
   }
-  function compressBlob(file,cb){
+  /* תמונה חדה למסך גדול (עד 1920), בתוך מה שהלוח יכול לשמור גם בלי אינטרנט.
+     limit: הגודל המרבי לתמונה. אם היא כבדה מדי מורידים קצת איכות, ורק אחר כך גודל */
+  function compressBlob(file,limit,cb){
     try{var img=new Image();var url=URL.createObjectURL(file);
-      img.onload=function(){URL.revokeObjectURL(url);var max=1280,w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h));var cw=Math.round(w*sc),ch=Math.round(h*sc);var cv=document.createElement("canvas");cv.width=cw;cv.height=ch;try{cv.getContext("2d").drawImage(img,0,0,cw,ch);}catch(e){cb(file);return;}cv.toBlob(function(b){cb(b||file);},"image/jpeg",0.7);};
+      img.onload=function(){URL.revokeObjectURL(url);var T=[[1920,.88],[1920,.8],[1920,.72],[1600,.78],[1600,.7],[1280,.75],[1280,.65]],cv=null,cur=0;
+        (function go(n){var max=T[n][0],w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h));
+          if(cur!==max){cur=max;cv=document.createElement("canvas");cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);var x=cv.getContext("2d");x.imageSmoothingQuality="high";try{x.drawImage(img,0,0,cv.width,cv.height);}catch(e){cb(file);return;}}
+          cv.toBlob(function(b){if(b&&b.size>limit&&n<T.length-1)go(n+1);else cb(b||file);},"image/jpeg",T[n][1]);})(0);};
       img.onerror=function(){URL.revokeObjectURL(url);cb(file);};img.src=url;
     }catch(e){cb(file);}
   }
+  function photoLimit(left){var used=0;mediaList.forEach(function(m){if(m&&/^data:/.test(m.url||""))used+=m.url.length*.75;});return Math.max(150e3,Math.min(480e3,(3.4e6-used)/Math.max(1,left)));}
   function blobToDataURL(blob,cb,err){try{var fr=new FileReader();fr.onload=function(){cb(fr.result);};fr.onerror=function(){(err||function(){})();};fr.readAsDataURL(blob);}catch(e){(err||function(){})();}}
   function uploadMedia(files){
     var arr=Array.prototype.slice.call(files||[]).filter(function(f){return LuachVideo.isVideo(f)||LuachVideo.isImage(f);}),total=arr.length,done=0,errs=[],prog=$("mediaProgress");
@@ -924,7 +936,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       }else{
         // תמונות -> נשמרות ישירות בנתונים (base64), בלי שרת חיצוני — עובר סינון אינטרנט
         progress(prog,pre+"מעלה תמונה…",Math.round(i/total*100));
-        compressBlob(f,function(blob){blobToDataURL(blob||f,function(d){add(f,"image",d);next(i+1);},function(){bad(f,"הקובץ לא נקרא");next(i+1);});});
+        compressBlob(f,photoLimit(arr.slice(i).filter(function(x){return !LuachVideo.isVideo(x);}).length),function(blob){blobToDataURL(blob||f,function(d){add(f,"image",d);next(i+1);},function(){bad(f,"הקובץ לא נקרא");next(i+1);});});
       }
     }
     next(0);
@@ -936,6 +948,9 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function buildThemeGrid(){var g=$("themeGrid");if(!g)return;g.innerHTML="";THEMES.forEach(function(t){var b=document.createElement("button");b.className="theme-opt";b.setAttribute("data-theme",t.k);var sw=document.createElement("div");sw.className="theme-sw";sw.style.background=t.bg;sw.style.color=t.fg;sw.textContent="12:45";var nm=document.createElement("span");nm.className="theme-name";nm.textContent=t.n;b.appendChild(sw);b.appendChild(nm);b.addEventListener("click",function(){config.displayTheme=t.k;config.themeRotate=0;applyTheme();saveConfig().then(function(){toast("העיצוב עודכן ✓");});});g.appendChild(b);});}
 
   function brightnessVal(){var b=config.brightness;return (b==null||isNaN(b))?100:Math.max(20,Math.min(100,b));}
+  /* על מסך גדול מ-1080p הטקסט גדל יחד עם המסך */
+  function fitScreen(){var k=document.body.classList.contains("mode-manage")?1:Math.max(1,Math.min(innerWidth/1920,innerHeight/1080));document.documentElement.style.setProperty("--k",k.toFixed(3));}
+  window.addEventListener("resize",fitScreen);
   function applyBrightness(){document.documentElement.classList.toggle("br1",brightnessVal()===100);document.documentElement.style.setProperty("--disp-bright",(brightnessVal()/100).toFixed(3));}
   function updateBrightUI(){var v=brightnessVal();var r=$("brightRange");if(r){if(document.activeElement!==r)r.value=v;r.style.setProperty("--fill",((v-20)/80*100).toFixed(1)+"%");}var bv=$("brightVal");if(bv)bv.textContent=v+"%";var bc=$("brightChips");if(bc)Array.prototype.forEach.call(bc.children,function(b){b.classList.toggle("on",(+b.getAttribute("data-br"))===v);});applyBrightness();}
   function setupConsole(){

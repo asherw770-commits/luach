@@ -6,17 +6,17 @@
   function add(k,o){o.x=true;S.add(k,o);}
 
   /* ===== 770: המידע בתוך החלונות ===== */
-  var P=/*PANES*/{"L1":[[198.9,464.3],[555.2,446.7],[555.2,653.6],[198.9,659.6]],"L2":[[198.9,735.3],[555.2,733.7],[555.2,914.2],[198.9,905.7]],"R1":[[1206.7,414.6],[1708.7,389.8],[1708.7,634.0],[1206.7,642.5]],"R2":[[1206.7,730.9],[1708.7,728.6],[1708.7,941.6],[1206.7,929.7]],"top":[[750.7,295.3],[1074.0,272.4],[1074.0,367.7],[750.7,386.1]],"clock":[[677.1,477.6],[1072.3,460.4],[1072.3,648.1],[677.1,654.6]],"door":[[758.3,716.3],[1070.7,714.2],[1070.7,957.2],[758.3,948.4]],"plaque":[[315.4,957.9],[1344.1,990.7],[1344.1,1054.2],[315.4,1012.3]]}/*END*/;
+  var P=/*PANES*/{"L1":[[209.4,458.0],[560.8,440.7],[560.8,644.7],[209.4,650.7]],"L2":[[209.4,725.3],[560.8,723.8],[560.8,901.7],[209.4,893.4]],"L0":[[310.4,331.7],[448.0,322.2],[448.0,379.3],[310.4,387.6]],"R1":[[1203.3,409.0],[1698.4,384.5],[1698.4,625.4],[1203.3,633.8]],"R2":[[1203.3,720.9],[1698.4,718.7],[1698.4,928.8],[1203.3,917.0]],"R0":[[1343.8,260.0],[1543.2,246.2],[1543.2,313.4],[1343.8,325.4]],"top":[[753.5,291.4],[1072.4,268.8],[1072.4,362.7],[753.5,380.9]],"clock":[[681.0,471.2],[1070.8,454.1],[1070.8,639.3],[681.0,645.7]],"plaque":[[272.9,943.2],[1410.0,979.4],[1410.0,1054.0],[272.9,1006.0]]}/*END*/;
   function mixp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
   function sub(q,u0,v0,u1,v1){var f=function(u,v){return mixp(mixp(q[0],q[1],u),mixp(q[3],q[2],u),v);};return [f(u0,v0),f(u1,v0),f(u1,v1),f(u0,v1)];}
-  add("770",{sky:true,lim:{hyy:[27,56],story:[25,46],msg:[26,56]},fonts:["500 40px LuachFrank","800 40px LuachFrank"],lay:function(h,d){
-    var R=["hyy","story"].filter(function(k){return h[k];}),L=["photo","msg"].filter(function(k){return h[k];}),t=h.times,el=S._b().times.el;
-    if(t&&L.length<2){L.push("times");t=false;}else if(t&&R.length<2){R.push("times");t=false;}
-    el.classList.toggle("pl",!!t);if(t)S.quad("times",P.plaque);
-    R.forEach(function(k,i){S.quad(k,P["R"+(i+1)]);});L.forEach(function(k,i){S.quad(k,P["L"+(i+1)]);});
+  add("770",{sky:true,keys:["photo","date","clock","ev","raf","tks","tlo","tvd","hyy","story","msg"],lim:{hyy:[27,56],story:[25,46],msg:[26,56],ev:[19,46],raf:[19,46],tvd:[19,46],tks:[17,34],tlo:[17,34]},fonts:["500 40px LuachFrank","800 40px LuachFrank"],lay:function(h,d){
+    /* החלונות הגדולים: תמונה והודעות משמאל, היום יום ודברי ימי חב״ד מימין. חלון בלי תוכן נשאר חלון */
+    [["R",["hyy","story"]],["L",["photo","msg"]]].forEach(function(s){s[1].filter(function(k){return h[k];}).forEach(function(k,i){S.quad(k,P[s[0]+(i+1)]);});});
     S.quad("date",P.top);S.quad("clock",P.clock);
-    if(h.ev&&h.raf){S.quad("ev",sub(P.door,.03,.03,.97,.51));S.quad("raf",sub(P.door,.03,.55,.97,.97));}
-    else if(h.ev||h.raf)S.quad(h.ev?"ev":"raf",sub(P.door,.05,.24,.95,.94));
+    /* חלונות הגג: סוף זמן ק״ש וכיבוי אורות. הספירות על לוח הברונזה שבחומה */
+    if(h.tks)S.quad("tks",P.R0);if(h.tlo)S.quad("tlo",P.L0);
+    var a=[["ev",h.raf&&h.tvd?1.35:1.25],["raf",.8],["tvd",1]].filter(function(x){return h[x[0]];}),t=0,u=1;a.forEach(function(x){t+=x[1];});
+    a.forEach(function(x){var w=x[1]/t;S.quad(x[0],sub(P.plaque,u-w,0,u,1));u-=w;});
   }});
 
   /* ===== עיתון ===== */

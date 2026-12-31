@@ -27,14 +27,23 @@
 .sx .hd{line-height:1.2;font-size:.86em}.sx .st{font-size:1.1em;line-height:1.18}.sx .tx{line-height:1.25}.sx .sep{margin-top:.3em;border-top:1px solid;padding-top:.25em}.sx .rw{line-height:1.3}
 .sx .bx .hd i{font-family:inherit}.sx .deco{position:absolute;inset:0}.sx .deco s,.sx .deco i,.sx .deco u{position:absolute;right:auto;text-decoration:none}.sx .ph.tall{object-fit:cover;object-position:50% 14%}
 /* ===== 770: בתוך החלונות ===== */
+/* ===== משותף ===== */
+.sx .bx{font-weight:500}.sx .bd{inset:0}.sx b,.sx .ck,.sx .hd,.sx .st,.sx .t{font-weight:700}
+.sx .b-date .bs{position:absolute;left:0;top:0;font-size:24px;line-height:1;font-weight:400}.sx .t{line-height:1.08}.sx .h{font-size:.66em;line-height:1.2}.sx .om{font-size:.4em;line-height:1.2}
+.sx .ck{line-height:.95;margin:0 auto}.sx .sb{position:absolute;left:0;right:0;bottom:0;height:8px;overflow:hidden;background:rgba(0,0,0,.14)}.sx .sb i{display:block;height:100%;background:currentColor}
+.sx .s{line-height:1.12}.sx .one{font-size:1.25em}.sx .big b{font-size:1.95em;line-height:1.1}.sx .s2{font-size:.82em;line-height:1.15}
+.sx .hd{line-height:1.2;font-size:.86em}.sx .st{font-size:1.1em;line-height:1.18}.sx .tx{line-height:1.25}.sx .sep{margin-top:.3em;border-top:1px solid;padding-top:.25em}.sx .rw{line-height:1.3}
+.sx .bx .hd i{font-family:inherit}.sx .deco{position:absolute;inset:0}.sx .deco s,.sx .deco i,.sx .deco u{position:absolute;right:auto;text-decoration:none}.sx .ph.tall{object-fit:cover;object-position:50% 14%}
+/* ===== 770: בתוך החלונות ===== */
 .sc-770{background:#0b0f22}.sc-770 .sc-back{background:50%/cover no-repeat}.sc-770 .sc-stage{background:0 0/1920px 1080px no-repeat}
 .sc-770 .bx{color:#2a1508;font-family:LuachFrank,"Heebo",serif;background:radial-gradient(ellipse at 50% 45%,#fff4d6,#fbdfa4 78%,#f0c77c);box-shadow:inset 0 0 0 3px #1c1510,inset 0 12px 22px -6px rgba(60,25,0,.6),inset -10px 0 20px -8px rgba(60,25,0,.45);backface-visibility:hidden}
 .sc-770[data-sky=day] .bx{background:radial-gradient(ellipse at 50% 45%,#fffaf0,#f7ecd4 80%,#e9d9b6)}
 .sc-770 .bd{inset:18px 26px 14px}.sc-770 b,.sc-770 .ck,.sc-770 .hd,.sc-770 .st,.sc-770 .t{font-weight:800}.sc-770 .hd,.sc-770 .big b,.sc-770 .h{color:#8c1a10}
 .sc-770 .b-date .bd{inset:10px 18px 8px}.sc-770 .b-date .in{text-align:center}.sc-770 .b-date .nw{margin:0 auto}.sc-770 .b-date .bs{font-size:17px}.sc-770 .b-clock .bd{inset:8px 14px 22px}.sc-770 .sb{left:22px;right:22px;bottom:16px;color:#a3210f}
-.sc-770 .b-ev,.sc-770 .b-raf{background:linear-gradient(180deg,#fff7e2,#fbe6b8)!important;box-shadow:0 0 0 5px #b98a3a,0 0 0 7px #6d4a16,0 14px 22px 4px rgba(0,0,0,.55);border-radius:3px;text-align:center}.sc-770 .b-ev .bd,.sc-770 .b-raf .bd{inset:8px 14px}.sc-770 .b-ev .rw{margin:auto}
+.sc-770 .b-tks,.sc-770 .b-tlo{text-align:center}.sc-770 .b-tks .bd,.sc-770 .b-tlo .bd{inset:6px 10px 5px}.sc-770 .b-tks .nw,.sc-770 .b-tlo .nw{margin:0 auto}.sc-770 .b-tks b,.sc-770 .b-tlo b{font-size:1.7em;line-height:1.02;color:#8c1a10}
+.sc-770 .b-ev,.sc-770 .b-raf,.sc-770 .b-tvd{background:linear-gradient(180deg,#7a5226,#4a2f12 60%,#5d3d1a)!important;color:#ffeec4;box-shadow:inset 0 0 0 2px #d9a95a,inset 0 0 0 5px #3a230b!important}.sc-770 .b-ev .bd,.sc-770 .b-raf .bd,.sc-770 .b-tvd .bd{inset:6px 20px}
+.sc-770 .b-ev .in,.sc-770 .b-raf .in,.sc-770 .b-tvd .in{display:flex;justify-content:center;align-items:baseline;gap:.5em;white-space:nowrap}.sc-770 .b-ev .big b,.sc-770 .b-raf .big b,.sc-770 .b-tvd b{font-size:1.25em;line-height:1.1;color:#fff}.sc-770 .b-ev .one,.sc-770 .b-raf .one{font-size:1em}
 .sc-770 .b-photo .bd{inset:5px}
-.sc-770 .b-times.pl{background:linear-gradient(180deg,#7a5226,#4a2f12 60%,#5d3d1a)!important;color:#ffeec4;box-shadow:inset 0 0 0 2px #d9a95a,inset 0 0 0 5px #3a230b,0 3px 8px rgba(0,0,0,.5)}.sc-770 .pl .bd{inset:5px 26px}.sc-770 .pl .in{display:flex;justify-content:space-around;gap:1em;white-space:nowrap}.sc-770 .pl .rw{min-width:0;gap:.5em;line-height:1.2}
 /* ===== עיתון ===== */
 .sc-news{background:#efe8d8;color:#16130d}.sc-news .bx{font-family:LuachFrank,serif}.sc-news b,.sc-news .ck,.sc-news .hd,.sc-news .st{font-weight:800}
 .sc-news .mast{position:absolute;right:auto;left:460px;width:1000px;top:22px;text-align:center;font:800 164px/1.1 LuachFrank,serif;letter-spacing:-.02em}.sc-news .bsd{position:absolute;right:auto;left:910px;width:100px;top:6px;text-align:center;font:500 22px/1 LuachFrank}.sc-news .deco i{left:60px;width:1800px}

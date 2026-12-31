@@ -9,29 +9,31 @@
   function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
   function shade(hex,k){var n=parseInt(hex.slice(1),16),f=function(v){return Math.round(k<0?v*(1+k):v+(255-v)*k);};return "rgb("+f(n>>16)+","+f(n>>8&255)+","+f(n&255)+")";}
 
-  /* prizes: [{color,src}] */
+  /* prizes: [{color,src}]. G: כמה פיקסלים לכל יחידה, לפי גודל המסך */
   function create(cv,prizes){
     var A=window.LUACH_WHEEL_ART||{},art={};Object.keys(A).forEach(function(k){art[k]=img(A[k]);});
-    var reps=Math.max(1,Math.round(10/prizes.length)),N=prizes.length*reps,seg=TAU/N,ims=prizes.map(function(p){return img(p.src);});
+    var reps=Math.max(1,Math.round(10/prizes.length)),G=1,N=prizes.length*reps,seg=TAU/N,ims=prizes.map(function(p){return img(p.src);});
     /* כל חלק בשכבה משלו. בזמן הסיבוב רק מזיזים שכבות מוכנות ולא מציירים מחדש, ולכן זה חלק גם במחשב חלש */
     function layer(node,x,y,w,h,p){node.style.cssText="position:absolute;left:"+x/SIZE*100+"%;top:"+y/SIZE*100+"%;width:"+w/SIZE*100+"%;height:"+h/SIZE*100+"%;will-change:transform";(p||cv).appendChild(node);return node;}
     var full=null,LV=[.035,.07,.13,.24,.4],spr=[],baked=0,discs=[],shown=-1,back,rot,dim,over,pegs,pc,PK=1,bulbs,bc,ptr,lastB="",dimK=null,lastDim=-1,glow=canvas(92,92);
     (function(){var c=glow.getContext("2d"),r=c.createRadialGradient(46,46,3,46,46,46);r.addColorStop(0,"rgba(255,236,190,1)");r.addColorStop(.16,"rgba(255,205,120,.85)");r.addColorStop(.34,"rgba(255,170,70,.42)");r.addColorStop(1,"rgba(255,140,40,0)");c.fillStyle=r;c.fillRect(0,0,92,92);})();
 
+    function hi(w,h){var c=canvas(Math.round(w*G),Math.round(h*G)),x=c.getContext("2d");x.imageSmoothingQuality="high";x.scale(G,G);c._x=x;return c;}
     function bake(){
+      G=Math.max(1,Math.min(2,(cv.clientWidth||SIZE)*(window.devicePixelRatio||1)*1.1/SIZE));
       /* כל פרס: תמונה מוקטנת וצל רך */
       var tn=Math.tan(Math.min(1.1,seg/2));
-      spr=ims.map(function(im){if(!ok(im))return null;var as=im.naturalWidth/im.naturalHeight,hh=Math.min(.5,1.8*tn/(1+2*tn*as),.56/as)*U,s=hh/im.naturalHeight,w=im.naturalWidth*s,h=im.naturalHeight*s,P=24,a=canvas(w+P*2,h+P*2),b=canvas(w+P*2,h+P*2),x=a.getContext("2d"),y=b.getContext("2d");
-        x.drawImage(im,P,P,w,h);y.shadowColor="rgba(0,0,0,.75)";y.shadowBlur=12;y.drawImage(im,P,P,w,h);return {a:a,b:b,w:a.width,h:a.height,r:.87*U-w/2};});
+      spr=ims.map(function(im){if(!ok(im))return null;var as=im.naturalWidth/im.naturalHeight,hh=Math.min(.5,1.8*tn/(1+2*tn*as),.56/as)*U,s=hh/im.naturalHeight,w=im.naturalWidth*s,h=im.naturalHeight*s,P=24,a=hi(w+P*2,h+P*2),b=hi(w+P*2,h+P*2),x=a._x,y=b._x;
+        x.drawImage(im,P,P,w,h);y.shadowColor="rgba(0,0,0,.75)";y.shadowBlur=12*G;y.drawImage(im,P,P,w,h);return {a:a,b:b,w:w+P*2,h:h+P*2,r:.87*U-w/2};});
       function face(withArt){
-        var c=canvas(DR*2,DR*2),x=c.getContext("2d"),i;x.translate(DR,DR);
+        var c=hi(DR*2,DR*2),x=c._x,i;x.translate(DR,DR);
         for(i=0;i<N;i++){var p=prizes[i%prizes.length],gr=x.createRadialGradient(0,0,DR*.2,0,0,DR);gr.addColorStop(0,shade(p.color,-.38));gr.addColorStop(.55,p.color);gr.addColorStop(1,shade(p.color,-.12));
           x.beginPath();x.moveTo(0,0);x.arc(0,0,DR,(i-.5)*seg,(i+.5)*seg);x.closePath();x.fillStyle=gr;x.fill();
           /* פס זהב דק בתוך כל שדה */
           x.save();x.clip();x.beginPath();var o=11/Math.sin(seg/2);x.moveTo(Math.cos(i*seg)*Math.max(o,110),Math.sin(i*seg)*Math.max(o,110));x.lineTo(Math.cos((i-.5)*seg)*(DR-54)-Math.sin((i-.5)*seg)*11,Math.sin((i-.5)*seg)*(DR-54)+Math.cos((i-.5)*seg)*11);x.arc(0,0,DR-54,(i-.5)*seg+11/(DR-54),(i+.5)*seg-11/(DR-54));x.closePath();x.strokeStyle="rgba(255,226,160,.5)";x.lineWidth=2;x.stroke();x.restore();}
         for(i=0;i<N;i++){x.save();x.rotate((i+.5)*seg);[[9,"rgba(0,0,0,.35)",2],[7,"#8a5a1c",0],[4,"#f0c874",0],[1.4,"#fff3cf",-.6]].forEach(function(l){x.fillStyle=l[1];x.fillRect(60,l[2]-l[0]/2,DR-60,l[0]);});x.restore();}
         x.beginPath();x.arc(0,0,DR-34,0,TAU);x.lineWidth=36;x.strokeStyle="#141a4a";x.globalAlpha=.9;x.stroke();x.globalAlpha=1;x.beginPath();x.arc(0,0,DR-53,0,TAU);x.lineWidth=3;x.strokeStyle="#e9c06c";x.stroke();
-        if(withArt)for(i=0;i<N;i++){var s=spr[i%spr.length];if(!s)continue;x.save();x.rotate(i*seg);x.drawImage(s.b,s.r-s.w/2+5,-s.h/2+5);x.drawImage(s.a,s.r-s.w/2,-s.h/2);x.restore();}
+        if(withArt)for(i=0;i<N;i++){var s=spr[i%spr.length];if(!s)continue;x.save();x.rotate(i*seg);x.drawImage(s.b,s.r-s.w/2+5,-s.h/2+5,s.w,s.h);x.drawImage(s.a,s.r-s.w/2,-s.h/2,s.w,s.h);x.restore();}
         return c;}
       full=face(true);
       back=canvas(SIZE,SIZE);var bx=back.getContext("2d"),sh=bx.createRadialGradient(CX+22,CY+34,430,CX+22,CY+34,580);sh.addColorStop(0,"rgba(0,0,0,.6)");sh.addColorStop(.45,"rgba(0,0,0,.42)");sh.addColorStop(1,"rgba(0,0,0,0)");bx.fillStyle=sh;bx.fillRect(0,0,SIZE,SIZE);
@@ -42,14 +44,14 @@
       over=canvas(Q/2,Q/2);(function(){var n=Q/2,c=over.getContext("2d"),px=function(im,bg){var k=canvas(n,n),z=k.getContext("2d");z.fillStyle=bg;z.fillRect(0,0,n,n);if(ok(im))z.drawImage(im,0,0,n,n);return z.getImageData(0,0,n,n).data;},S=px(art.shade,"#fff"),L=px(art.gloss,"#000"),o=c.createImageData(n,n),D=o.data;
         for(var i=0;i<D.length;i+=4){var x=(i/4)%n-n/2,y=Math.floor(i/4/n)-n/2;if(x*x+y*y>n*n/4)continue;var s=(S[i]+S[i+1]+S[i+2])/765,g=(L[i]+L[i+1]+L[i+2])/765,A=1-s*(1-g);if(A<=0)continue;D[i]=Math.min(255,L[i]/A);D[i+1]=Math.min(255,L[i+1]/A);D[i+2]=Math.min(255,L[i+2]/A);D[i+3]=A*255;}
         c.putImageData(o,0,0);})();
-      pegs=layer(canvas(SIZE,SIZE),0,0,SIZE,SIZE);pc=pegs.getContext("2d");
-      var fr=canvas(SIZE,SIZE),fx=fr.getContext("2d");fx.drawImage(over,X,Y,Q,Q);if(ok(art.frame))fx.drawImage(art.frame,0,0,SIZE,SIZE);layer(fr,0,0,SIZE,SIZE);
+      PK=G;pegs=layer(hi(SIZE,SIZE),0,0,SIZE,SIZE);pc=pegs._x;
+      var fr=hi(SIZE,SIZE),fx=fr._x;fx.drawImage(over,X,Y,Q,Q);if(ok(art.frame))fx.drawImage(art.frame,0,0,SIZE,SIZE);layer(fr,0,0,SIZE,SIZE);
       bulbs=layer(canvas(SIZE/2,SIZE/2),0,0,SIZE,SIZE);bc=bulbs.getContext("2d");bc.scale(.5,.5);
-      if(ok(art.pointer)){var pw=canvas(.5*U+80,.26*U+80),z=pw.getContext("2d");z.shadowColor="rgba(0,0,0,.6)";z.shadowBlur=16;z.shadowOffsetX=8;z.shadowOffsetY=16;z.drawImage(art.pointer,40,40,.5*U,.26*U);
-        ptr=layer(pw,CX+1.27*U-.39*U-40,CY-.13*U-40,pw.width,pw.height);ptr.style.transformOrigin=(.39*U+40)+"px "+(.13*U+40)+"px";ptr.style.transformOrigin=(.39*U+40)/pw.width*100+"% "+(.13*U+40)/pw.height*100+"%";ptr.style.willChange="transform";}
+      if(ok(art.pointer)){var pW=.5*U+80,pH=.26*U+80,pw=hi(pW,pH),z=pw._x;z.shadowColor="rgba(0,0,0,.6)";z.shadowBlur=16*G;z.shadowOffsetX=8*G;z.shadowOffsetY=16*G;z.drawImage(art.pointer,40,40,.5*U,.26*U);
+        ptr=layer(pw,CX+1.27*U-.39*U-40,CY-.13*U-40,pW,pH);ptr.style.transformOrigin=(.39*U+40)/pW*100+"% "+(.13*U+40)/pH*100+"%";ptr.style.willChange="transform";}
     }
     /* מריחת תנועה: בכל שלב ממצעים את התמונה עם עצמה מסובבת, חמישה ציורים במקום שלושים */
-    function smear(arc){var a=full;for(var k=1;k<=5;k++){var c=canvas(DR*2,DR*2),x=c.getContext("2d");x.drawImage(a,0,0);x.globalAlpha=.5;x.translate(DR,DR);x.rotate(-arc/Math.pow(2,k));x.drawImage(a,-DR,-DR);a=c;}return a;}
+    function smear(arc){var a=full;for(var k=1;k<=5;k++){var c=canvas(DR*2,DR*2),x=c.getContext("2d");x.drawImage(a,0,0,DR*2,DR*2);x.globalAlpha=.5;x.translate(DR,DR);x.rotate(-arc/Math.pow(2,k));x.drawImage(a,-DR,-DR,DR*2,DR*2);a=c;}return a;}
     function ready(){return ims.concat(Object.keys(art).map(function(k){return art[k];})).every(function(i){return i.complete;});}
     /* הכנה בשלבים קצרים, כדי שלא תהיה עצירה אחת ארוכה */
     function step(){if(baked>LV.length)return false;if(!baked){if(!ready())return true;bake();disc(full);}else disc(smear(LV[baked-1]));baked++;return baked<=LV.length;}
@@ -74,7 +76,7 @@
         var since=Math.abs(v)>.02?f*seg/3/Math.abs(v):9,def=Math.abs(v)>7?.22+.05*Math.sin(t/9):f>.7?.34*Math.sin((f-.7)/.3*Math.PI/2):.3*Math.exp(-since*16)*Math.cos(since*70);
         ptr.style.transform="rotate("+(-def).toFixed(4)+"rad)";}
       return true;}
-    var pegC=null;function peg(w){if(!pegC){pegC=canvas(w,w);pegC.getContext("2d").drawImage(art.peg,0,0,w,w);}return pegC;}
+    var pegC=null;function peg(w){if(!pegC){pegC=hi(w,w);pegC._x.drawImage(art.peg,0,0,w,w);}return pegC;}
 
     function hash(n){var x=Math.sin(n*91.7+4.1)*43758.5;return x-Math.floor(x);}
     /* איפה בתוך השדה הגלגל נעצר: 1 = רגע אחרי שעבר יתד ונכנס לשדה, 2 = כמעט הגיע לשדה הבא, 0 = באמצע */
