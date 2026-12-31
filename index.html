@@ -647,7 +647,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     elDisplay.classList.toggle("rich-on",richOn);
     var scene=richOn&&window.LuachScene&&LuachScene.has(config.richStyle),scv=document.getElementById("sceneView");
     elDisplay.classList.toggle("scene-on",!!scene);
-    if(scv){document.documentElement.style.background=document.body.style.background=scene?"#17110d":"";if(scene){scv.hidden=false;LuachScene.render(scv,config.richStyle,sceneData(now));}else if(!scv.hidden){scv.hidden=true;LuachScene.clear();}}
+    if(scv){if(scene){scv.hidden=false;LuachScene.render(scv,config.richStyle,sceneData(now));}else if(!scv.hidden){scv.hidden=true;LuachScene.clear();}}
     if(rvEl){rvEl.hidden=!richOn||scene;if(richOn&&!scene){rvEl.className="rich style-split";renderRich(now);}}
     var dcd=document.getElementById("dailyCd");if(dcd){var cdms=dailyCdMs(now);if(cdms!=null){dcd.textContent="🎬 הסרטון היומי בעוד "+msToMMSS(cdms);dcd.hidden=false;}else dcd.hidden=true;}
     var h=now.getHours()+now.getMinutes()/60,loD=parseHM(loForDim()),dim=false;
@@ -658,7 +658,9 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     else if(syncBroadcast(now)){/* שידור חי משתלט על המסך */}
     else if(maybeDaily(now)){var _dmc=document.getElementById("mediaClock");if(_dmc)_dmc.textContent=pad2(now.getHours())+":"+pad2(now.getMinutes());}
     else syncMedia(now);
-    var mm=now.getMinutes();if(mm!==lastDriftMin){lastDriftMin=mm;driftI=(driftI+1)%driftPos.length;var p=driftPos[driftI];elDisplay.style.transform="translate("+p[0]+"px,"+p[1]+"px)";}
+    var mm=now.getMinutes();if(mm!==lastDriftMin){lastDriftMin=mm;driftI=(driftI+1)%driftPos.length;}
+    /* בתצוגה מעוצבת התזוזה נגד צריבה היא בתוך התצוגה, כדי שלא ייחשף קצה */
+    var p=scene?[0,0]:driftPos[driftI],tf="translate("+p[0]+"px,"+p[1]+"px)";if(elDisplay._tf!==tf){elDisplay._tf=tf;elDisplay.style.transform=tf;}if(scene)LuachScene.drift(driftPos[driftI]);
     if(now.getHours()===4&&now.getMinutes()===0&&now.toDateString()!==startDay)location.reload();
   }
   /* ===== מדיה: תמונות וסרטונים (שכבה מלאת-מסך, בודד או בסבב) ===== */
