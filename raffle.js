@@ -442,11 +442,16 @@
   var saveT=null,dirty=false;
   function $(id){return document.getElementById(id);}
   function saveSetup(){dirty=true;clearTimeout(saveT);saveT=setTimeout(flushSetup,500);refresh();}
-  function flushSetup(){clearTimeout(saveT);if(!ctx.base())return Promise.resolve();var s={names:setup.names,cls:setup.cls,pace:setup.pace,sound:setup.sound,prizes:setup.prizes,noPrizes:!setup.prizes.length};return ctx.base().child("raffle/setup").set(s).then(function(){dirty=false;}).catch(function(){ctx.toast("לא נשמר. בדוק את החיבור");});}
+  /* שמות נשמרים בענן רק מוצפנים. בלי קוד פתוח, שאר ההגדרות נשמרות והשמות נשארים במכשיר */
+  function vs(){return window.LuachVault?LuachVault.state():"unsupported";}
+  function flushSetup(){clearTimeout(saveT);if(!ctx.base())return Promise.resolve();
+    if(vs()==="open")return LuachVault.enc({names:setup.names}).then(putSetup,function(){ctx.toast("לא נשמר. נסה שוב");});return putSetup(setup.x||null);}
+  function putSetup(x){setup.x=x;var s={x:x,pace:setup.pace,sound:setup.sound,prizes:setup.prizes,noPrizes:!setup.prizes.length};return ctx.base().child("raffle/setup").set(s).then(function(){dirty=false;}).catch(function(){ctx.toast("לא נשמר. בדוק את החיבור");});}
   var BLOCKED="הדפדפן במסך חוסם קול. לחץ פעם אחת עם העכבר על המסך עצמו ונסה שוב";
   function finished(){return !!(show&&show.items)&&(!show.on||elapsed()>=endOfItems());}
   function drawingNow(){return running()&&elapsed()<endOfItems();}
   function problem(){
+    var v=vs();if(v==="unsupported")return "הדפדפן הזה לא תומך בהצפנה. פתח את הניהול בדפדפן מעודכן";if(v==="loading")return "מתחבר ללוח";if(v==="none")return "צור קודם קוד לתלמידים, למעלה";if(v==="locked")return "הקלד קודם את הקוד של התלמידים, למעלה";
     var n=parseNames(setup.names).length,pr=setup.prizes.filter(function(p){return p.name.trim();});
     if(!n)return "הדבק קודם את רשימת השמות";
     if(n>MAX_NAMES)return "אפשר עד "+MAX_NAMES+" שמות בהגרלה אחת";
@@ -455,18 +460,20 @@
     if(nb&&stockOf(B)<nb)return "צריך "+nb+" פרסים גדולים ("+listNames(B)+") ויש "+stockOf(B)+". הגדל כמות או השאר ריק";
     if(n-nb&&stockOf(S)<n-nb)return "צריך "+(n-nb)+" פרסים קטנים ("+listNames(S)+") ויש "+stockOf(S)+". הגדל כמות או השאר ריק";
     return "";}
-  function classNames(){var seen={};return parseNames(setup.cls).filter(function(n){if(seen["$"+n])return false;return seen["$"+n]=true;}).slice(0,MAX_NAMES);}
+  function classNames(){var seen={};return LuachVault.people().map(function(p){return p.n;}).filter(function(n){if(seen["$"+n])return false;return seen["$"+n]=true;}).slice(0,MAX_NAMES);}
   function start(){
     var why=problem();if(why){ctx.toast(why);return;}
     if(!ctx.base()||!ctx.connected()){ctx.toast("אין חיבור ללוח. נסה שוב בעוד רגע");return;}
     if(show&&show.items&&givenCount()<show.items.length&&!confirm("ההגרלה הקודמת עוד לא סומנה כמחולקת עד הסוף. להתחיל חדשה במקומה?"))return;
+    if(screenOpen()===false&&!confirm("הקוד עוד לא הוקלד במסך, ולכן לא יופיעו בו שמות ותמונות. להתחיל בכל זאת?"))return;
     var names=parseNames(setup.names),pr=setup.prizes.filter(function(p){return p.name.trim();}),res=draw(names.length,pr);
     var s={id:"r"+Date.now().toString(36),on:true,startAt:ctx.now()+1500,pace:setup.pace,sound:setup.sound,
       prizes:pr.map(function(p){return {name:p.name.trim(),art:artFor(p.name)};}),items:names.map(function(n,i){return {n:n,p:res[i]};})};
     var all=classNames();
     if(all.length){s.items.forEach(function(it){var k=findIn(all,it.n);if(k<0||s.items.some(function(o){return o!==it&&o.c===k;}))k=all.push(it.n)-1;it.c=k;});s.all=all;}
     flushSetup();
-    ctx.base().child("raffle/show").set(s).then(function(){ctx.toast(ctx.blocked()?"ההגרלה התחילה, אבל המסך כבוי עכשיו":"ההגרלה עולה על המסך");}).catch(function(){ctx.toast("ההגרלה לא נשלחה. נסה שוב");});
+    LuachVault.enc({n:names,c:s.all?s.items.map(function(it){return it.c;}):null,all:s.all||null}).then(function(x){
+      s.x=x;delete s.all;s.items=s.items.map(function(it){return {p:it.p};});return ctx.base().child("raffle/show").set(s);}).then(function(){ctx.toast(ctx.blocked()?"ההגרלה התחילה, אבל המסך כבוי עכשיו":"ההגרלה עולה על המסך");}).catch(function(){ctx.toast("ההגרלה לא נשלחה. נסה שוב");});
   }
   function upd(o,msg){return ctx.base().child("raffle/show").update(o).then(function(){ctx.toast(msg);}).catch(function(){ctx.toast("לא נשלח. בדוק את החיבור");});}
   function givenCount(){var g=(show&&show.given)||{};return Object.keys(g).filter(function(k){return g[k];}).length;}
@@ -497,7 +504,15 @@
 .ra-r i{width:28px;height:28px;border-radius:50%;border:2px solid var(--c-muted);box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;color:transparent}\
 .ra-r i svg{width:17px;height:17px}\
 .ra-r.done i{background:#1f8a3f;border-color:#1f8a3f;color:#fff}\
-.ra-r.done div{opacity:.72}';
+.ra-r.done div{opacity:.72}\
+.ra .ra-x{padding:0 0 12px}.ra .addrow input,.ra .ra-go .c-input{min-width:0}\
+.ra-code{font-size:1.55rem;font-weight:700;text-align:center;letter-spacing:.04em;padding:6px 8px;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all}.ra-code[hidden]{display:none}\
+.ra-ph{position:relative;width:52px;height:52px;flex:none;border-radius:13px;overflow:hidden;background:#1d3a72;cursor:pointer;margin-inline-start:12px}\
+.ra-ph img,.ra-ph svg{width:100%;height:100%;object-fit:cover;display:block;fill:#c99a4e}\
+.ra-ph input,.ra-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}\
+.ra-ph:focus-within,.ra-file:focus-within{outline:2px solid var(--c-accent);outline-offset:2px}\
+.ra-file{position:relative;display:flex;align-items:center;justify-content:center;margin:0 16px 10px}\
+.ra-s{padding-block:5px}';
   function sec(title,body){return '<div class="c-section"><div class="c-hdr"><span>'+title+'</span></div><div class="c-group">'+body+'</div></div>';}
   function buildAdmin(){
     var pg=$("rafflePage");if(!pg)return;
@@ -506,7 +521,7 @@
     pg.innerHTML=
       '<div id="raRes" hidden>'+sec('תוצאות ההגרלה','<div class="c-row"><span class="lbl"><span id="raResT"></span><small id="raResS"></small></span></div><div id="raList"></div><div class="ra-go" style="display:flex;gap:8px"><button class="c-btn secondary" id="raAgain">הצג על המסך</button><button class="c-btn secondary" id="raCopy">העתק רשימה</button></div>')+'</div>'+
       sec('יום ההגרלה','<div class="c-row"><span class="lbl">ספירה לאחור על הלוח</span><label class="sw"><input type="checkbox" id="raOn" aria-label="ספירה לאחור על הלוח"><span class="track"></span><span class="knob"></span></label></div><div class="ra-when"><label>יום<input class="c-input" type="date" id="raDay"></label><label>שעת ההגרלה<input class="c-input" type="time" id="raTime"></label><label>הספירה מתחילה<input class="c-input" type="time" id="raFrom" value="09:00"></label></div><div class="chips"><button type="button" id="raToday">היום</button><button type="button" id="raTom">מחר</button></div><div class="ra-info" id="raNextI" aria-live="polite"></div>')+
-      sec('רשימת השיעור','<div class="addwrap"><textarea class="c-input" id="raCls" aria-label="רשימת השיעור" placeholder="הדבק פעם אחת את כל שמות השיעור"></textarea></div><div class="ra-info" id="raClsI" aria-live="polite"></div>')+
+      sec('תלמידי השיעור','<div id="raV"></div><div class="ra-info" id="raClsI" aria-live="polite"></div>')+
       sec('רשימת המצטיינים','<div class="addwrap"><textarea class="c-input" id="raNames" aria-label="רשימת המצטיינים" placeholder="הדבק כאן את הרשימה, שם בכל שורה"></textarea></div><div class="ra-info" id="raCount" aria-live="polite"></div>')+
       sec('פרסים','<div id="raPrizes"></div><div class="addwrap"><div class="addrow"><input class="c-input" id="raNew" aria-label="פרס חדש" placeholder="פרס חדש" maxlength="40"><button class="c-btn" id="raAdd">הוסף</button></div></div><div class="ra-info">פרס שמסומן "1 ל-3" יוצא פעם אחת על כל 3 שמות, בעיגול למעלה. השאר מקבלים מהפרסים האחרים. הכמות היא כמה יש לך, וריק זה ללא הגבלה.</div><div class="ra-info" id="raSplit" style="color:var(--c-text);font-weight:600" aria-live="polite"></div>')+
       sec('ההגרלה','<div class="c-row"><span class="lbl">קצב<small id="raDur"></small></span></div><div class="chips" id="raPace"><button data-p="normal">רגיל</button><button data-p="fast">מהיר</button></div><div class="c-row"><span class="lbl">צלילים</span><label class="sw"><input type="checkbox" id="raSound" aria-label="צלילים"><span class="track"></span><span class="knob"></span></label></div><div class="ra-info"><button type="button" id="raTest" style="padding:0">השמע צליל בדיקה במסך</button><div id="raTestI" aria-live="polite"></div></div><div class="ra-go"><button class="c-btn" id="raGo"></button><div class="ra-info" id="raWhy" style="padding:10px 0 0;text-align:center" aria-live="polite"></div></div>');
@@ -514,7 +529,6 @@
     $("raOn").addEventListener("change",function(){if(this.checked&&!$("raDay").value)$("raDay").value=dayStr(ctx.now());readNext();saveNext();});
     [["raToday",0],["raTom",1]].forEach(function(x){$(x[0]).addEventListener("click",function(){var d=new Date(ctx.now());d.setDate(d.getDate()+x[1]);$("raDay").value=dayStr(d.getTime());$("raOn").checked=true;readNext();saveNext();});});
     $("raNames").addEventListener("input",function(){setup.names=this.value;saveSetup();});
-    $("raCls").addEventListener("input",function(){setup.cls=this.value;saveSetup();});
     $("raAdd").addEventListener("click",addPrize);
     $("raNew").addEventListener("keydown",function(e){if(e.key==="Enter")addPrize();});
     Array.prototype.forEach.call($("raPace").children,function(b){b.addEventListener("click",function(){setup.pace=b.getAttribute("data-p");saveSetup();});});
@@ -525,8 +539,59 @@
     $("raCopy").addEventListener("click",function(){var t=resultsText();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ctx.toast("הרשימה הועתקה");},function(){prompt("העתק מכאן:",t);});else prompt("העתק מכאן:",t);});
     fillAdmin();setInterval(refresh,1000);
   }
+  /* ===== תלמידים: קוד, תמונות ושמות ===== */
+  var screens={},vKey="",stT={};
+  function screenOpen(){var l=null;Object.keys(screens).forEach(function(k){var x=screens[k];if(x&&(!l||x.ts>l.ts))l=x;});return l?!!(l.ok&&l.s===LuachVault.salt()):null;}
+  function el2(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+  function btn(txt,fn,sec2){var b=el2("button","c-btn"+(sec2?" secondary":""),txt);b.type="button";b.addEventListener("click",function(){fn(b);});return b;}
+  function group4(c){return c.replace(/(.{4})(?=.)/g,"$1 ");}
+  function renderVault(force){
+    var box=$("raV");if(!box)return;var v=vs(),ps=v==="open"?LuachVault.people():[],so=screenOpen(),k=v+"|"+LuachVault.salt()+"|"+so+"|"+ps.map(function(p){return p.id+p.rev;}).join();
+    if(k===vKey&&!force)return;if(!force&&vKey.split("|")[0]===v&&box.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"&&document.activeElement.type!=="file")return;vKey=k;box.innerHTML="";
+    var w=el2("div","ra-go");
+    if(v==="none"){w.appendChild(el2("div","ra-info ra-x","השמות והתמונות יישמרו מוצפנים, וייפתחו רק עם קוד. מקלידים אותו פעם אחת במסך הקומה."));
+      w.appendChild(btn("צור קוד",function(b){b.disabled=true;LuachVault.create().then(function(){flushSetup();ctx.toast("הקוד נוצר");},function(){b.disabled=false;ctx.toast("הקוד לא נוצר. בדוק את החיבור ונסה שוב");});}));box.appendChild(w);return;}
+    if(v==="locked"){w.appendChild(el2("div","ra-info ra-x","הקלד את הקוד כדי לפתוח את התלמידים במכשיר הזה."));
+      var i=el2("input","c-input");i.inputMode="numeric";i.autocomplete="off";i.maxLength=19;i.dir="ltr";i.setAttribute("aria-label","קוד בן 16 ספרות");i.placeholder="0000 0000 0000 0000";w.appendChild(i);
+      var go=btn("פתח",function(b){b.disabled=true;LuachVault.open(i.value).catch(function(){b.disabled=false;ctx.toast("הקוד לא נכון. צריך 16 ספרות");});});go.style.marginTop="10px";w.appendChild(go);
+      i.addEventListener("keydown",function(e){if(e.key==="Enter")go.click();});
+      var f=el2("button","ra-link","שכחתי את הקוד");f.type="button";f.addEventListener("click",function(){if(confirm("בלי הקוד אי אפשר לפתוח את התלמידים. למחוק את כל השמות והתמונות ולהתחיל מחדש?"))LuachVault.reset().catch(function(){ctx.toast("לא נמחק. בדוק את החיבור");});});w.appendChild(f);box.appendChild(w);return;}
+    if(v!=="open")return;
+    var c=LuachVault.code(),st=el2("div","c-row"),l=el2("span","lbl",so===null?"המסך עוד לא דיווח":so?"המסך פתוח עם הקוד":"המסך עוד לא נפתח"),sm=el2("small","",so?"השמות והתמונות יופיעו בהגרלה.":"לחץ על הכפתור, והקלד במסך את הקוד. חלון ההקלדה נסגר אחרי 5 דקות.");l.appendChild(sm);st.appendChild(l);box.appendChild(st);
+    if(c){var cr=el2("div","ra-code",group4(c));cr.dir="ltr";cr.hidden=true;box.appendChild(cr);}
+    w.style.display="flex";w.style.gap="8px";
+    if(c)w.appendChild(btn("הצג קוד",function(b){cr.hidden=!cr.hidden;b.textContent=cr.hidden?"הצג קוד":"הסתר קוד";},true));
+    if(!so)w.appendChild(btn("פתח הקלדה במסך",function(){LuachVault.ask().then(function(){ctx.toast("הקלד עכשיו את הקוד במסך");},function(){ctx.toast("לא נשלח. בדוק את החיבור");});}));
+    if(w.children.length)box.appendChild(w);
+    ps.forEach(function(p){box.appendChild(studentRow(p));});
+    var a=el2("div","addwrap"),ar=el2("div","addrow"),ni=el2("input","c-input");ni.id="raStu";ni.placeholder="תלמיד חדש";ni.setAttribute("aria-label","תלמיד חדש");
+    var add=btn("הוסף",function(){var n=parseNames(ni.value);if(!n.length)return;ni.value="";ni.blur();n.reduce(function(q,x,j){return q.then(function(){return LuachVault.save({n:x,o:ctx.now()+j});});},Promise.resolve()).then(function(){renderVault(true);refresh();},notSaved);});
+    ni.addEventListener("keydown",function(e){if(e.key==="Enter")add.click();});ar.appendChild(ni);ar.appendChild(add);a.appendChild(ar);box.appendChild(a);
+    var lf=el2("label","ra-link ra-file","טען קובץ תלמידים"),fi=el2("input");fi.type="file";fi.id="raFile";fi.accept=".json,application/json";fi.addEventListener("change",function(){if(fi.files[0])importFile(fi.files[0]);fi.value="";});lf.appendChild(fi);box.appendChild(lf);
+  }
+  function notSaved(){ctx.toast("לא נשמר. בדוק את החיבור");}
+  function studentRow(p){
+    var r=el2("div","ra-p ra-s"),lb=el2("label","ra-ph"),fi=el2("input"),n=el2("input","c-input");
+    if(p.img){var im=el2("img");im.src=p.img;im.alt="";lb.appendChild(im);}else lb.innerHTML=MAN;
+    fi.type="file";fi.accept="image/*";fi.setAttribute("aria-label","החלף תמונה של "+p.n);lb.appendChild(fi);
+    fi.addEventListener("change",function(){var f=fi.files[0];fi.value="";if(!f)return;square(f).then(function(d){return LuachVault.save({id:p.id,n:p.n,img:d,o:p.o});}).then(function(){renderVault(true);ctx.toast("התמונה הוחלפה");},function(){ctx.toast("התמונה לא נשמרה. נסה תמונה אחרת");});});
+    n.value=p.n;n.maxLength=40;n.setAttribute("aria-label","שם התלמיד");
+    n.addEventListener("input",function(){var x=n.value.replace(/\s+/g," ").trim();if(!x)return;p.n=x;clearTimeout(stT[p.id]);stT[p.id]=setTimeout(function(){LuachVault.save({id:p.id,n:x,img:p.img,o:p.o}).catch(notSaved);},700);});
+    r.appendChild(lb);r.appendChild(n);
+    return ctx.swipe(r,"מחק את "+p.n,function(){clearTimeout(stT[p.id]);LuachVault.remove(p.id).catch(notSaved);renderVault(true);refresh();
+      ctx.undo("התלמיד נמחק",function(){LuachVault.save({id:p.id,n:p.n,img:p.img,o:p.o}).then(function(){renderVault(true);refresh();},notSaved);});});
+  }
+  /* תמונה מהטלפון: חיתוך לריבוע והקטנה, כדי שתיטען מהר גם במסך */
+  function square(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),i=new Image();i.onerror=function(){URL.revokeObjectURL(u);no(new Error("img"));};i.onload=function(){var s=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement("canvas"),png=/png|webp/.test(file.type),d="";c.width=c.height=Math.min(420,s);c.getContext("2d").drawImage(i,(i.naturalWidth-s)/2,Math.max(0,(i.naturalHeight-s)*.25),s,s,0,0,c.width,c.width);URL.revokeObjectURL(u);d=c.toDataURL("image/webp",.84);if(d.indexOf("data:image/webp")!==0)d=c.toDataURL(png?"image/png":"image/jpeg",.84);ok(d);};i.src=u;});}
+  function importFile(f){
+    f.text().then(JSON.parse).then(function(j){
+      var l=(j&&Array.isArray(j.people)?j.people:[]).filter(function(p){return p&&typeof p.n==="string"&&p.n.trim()&&(!p.img||/^data:image\/(webp|png|jpeg);base64,/.test(p.img));}).slice(0,MAX_NAMES);
+      if(!l.length)throw new Error("file");
+      var have=LuachVault.people(),t0=ctx.now(),k=0;
+      return l.reduce(function(q,p,i){return q.then(function(){var n=p.n.replace(/\s+/g," ").trim(),old=have.filter(function(h){return h.n===n;})[0];return LuachVault.save({id:old&&old.id,n:n,img:p.img||(old&&old.img)||"",o:old?old.o:t0+i}).then(function(){$("raClsI").textContent="שומר "+(++k)+" מתוך "+l.length;});});},Promise.resolve()).then(function(){renderVault(true);refresh();ctx.toast(l.length+" תלמידים נשמרו");});
+    }).catch(function(e){ctx.toast(e&&(e.message==="file"||e instanceof SyntaxError)?"זה לא קובץ תלמידים":"לא הכול נשמר. בדוק את החיבור וטען שוב");renderVault(true);});}
   function addPrize(){var i=$("raNew"),n=i.value.trim();if(!n)return;setup.prizes.push({id:"p"+Date.now().toString(36),name:n,qty:0,big:isBig(n)});i.value="";renderPrizes();saveSetup();}
-  function fillAdmin(){if(!$("raNames"))return;if(document.activeElement!==$("raNames"))$("raNames").value=setup.names;if(document.activeElement!==$("raCls"))$("raCls").value=setup.cls;$("raSound").checked=setup.sound;renderPrizes();refresh();}
+  function fillAdmin(){if(!$("raNames"))return;if(document.activeElement!==$("raNames"))$("raNames").value=setup.names;$("raSound").checked=setup.sound;renderPrizes();refresh();}
   function renderPrizes(){
     var box=$("raPrizes");if(!box)return;box.innerHTML="";
     setup.prizes.forEach(function(p){
@@ -560,7 +625,8 @@
   function refresh(){
     if(!$("raGo"))return;
     nextInfo();
-    var all=classNames(),miss=all.length?parseNames(setup.names).filter(function(x){return findIn(all,x)<0;}):[],ci=$("raClsI"),ct=!all.length?"הרשימה נשמרת לכל ההגרלות. כשהיא מלאה, ההגרלה נפתחת בשמות של כל השיעור, ומתוכם יוצאים המצטיינים.":all.length+" תלמידים."+(miss.length?" לא מצאתי ברשימה: "+miss.join(", ")+". הם יתווספו לבד לשמות שעל המסך.":parseNames(setup.names).length?" כל המצטיינים נמצאו ברשימה.":"");if(ci.textContent!==ct)ci.textContent=ct;
+    renderVault();
+    var all=classNames(),miss=all.length?parseNames(setup.names).filter(function(x){return findIn(all,x)<0;}):[],ci=$("raClsI"),ct=!all.length?(vs()==="open"?"הוסף תלמידים או טען קובץ. ההגרלה תיפתח עם כל השיעור, ומתוכו ייצאו המצטיינים.":""):all.length+" תלמידים."+(miss.length?" לא מצאתי ברשימה: "+miss.join(", ")+". הם יתווספו לבד לשמות שעל המסך.":parseNames(setup.names).length?" כל המצטיינים נמצאו ברשימה.":"");if(ci.textContent!==ct)ci.textContent=ct;
     var names=parseNames(setup.names),d=dupes(names),c=$("raCount"),n=names.length,ms=(classNames().length?INTRO_CLASS:INTRO)+n*PACE[setup.pace];
     c.textContent=n?(n===1?"שם אחד":n+" שמות")+(d.length?" · מופיע פעמיים: "+d.join(", "):""):"המספור והסימנים בתחילת השורה יורדים לבד.";
     if(d.length){var b=document.createElement("button");b.textContent="הסר כפולים";b.addEventListener("click",function(){var s={};setup.names=names.filter(function(x){if(s["$"+x])return false;return s["$"+x]=true;}).join("\n");$("raNames").value=setup.names;saveSetup();});c.appendChild(b);}
@@ -577,16 +643,37 @@
     renderResults();
   }
 
+  /* ההגרלה מגיעה עם שמות מוצפנים. מסך בלי הקוד מציג "מצטיין 1" במקום שם */
+  var rawShow=null,rawSetup=null,takeN=0;
+  function takeShow(){
+    var v=rawShow,g=++takeN;if(!(v&&Array.isArray(v.items)&&Array.isArray(v.prizes)&&v.startAt)){setShow(null);return;}
+    if(!v.x){setShow(v);return;}
+    LuachVault.dec(v.x).then(function(d){if(!d||!Array.isArray(d.n)||d.n.length!==v.items.length)throw new Error("x");return d;}).catch(function(){return {n:v.items.map(function(_,i){return v.items.length===1?"המצטיין":"מצטיין "+(i+1);})};}).then(function(d){
+      if(g!==takeN)return;var o={};Object.keys(v).forEach(function(k){o[k]=v[k];});o.items=v.items.map(function(it,i){var x={p:it.p,n:String(d.n[i])};if(d.c)x.c=d.c[i];return x;});if(d.all&&d.c)o.all=d.all;setShow(o);});
+  }
+  function setShow(o){show=o;listKey="";if(admin)refresh();}
+  function takeSetup(v){
+    rawSetup=v;var x=v&&v.x,keep=setup.names;(x&&vs()==="open"?LuachVault.dec(x):Promise.resolve(null)).catch(function(){return null;}).then(function(d){
+      if(dirty||rawSetup!==v)return;setup=normSetup(v);setup.x=x||null;setup.names=d?String(d.names||""):x?"":keep;
+      var a=document.activeElement;if(a&&a.closest&&a.closest("#raPrizes")){refresh();return;}fillAdmin();});
+  }
+  function vaultChange(){
+    photos={};if(vs()==="open")LuachVault.people().forEach(function(p){if(p.img)photos[words(p.n).join(" ")]=p.img;});
+    if(rawShow&&rawShow.x&&vs()+LuachVault.salt()!==vaultChange.k)takeShow();
+    if(admin){if(rawSetup&&rawSetup.x&&vs()+LuachVault.salt()!==vaultChange.k&&!dirty)takeSetup(rawSetup);refresh();}
+    vaultChange.k=vs()+LuachVault.salt();
+  }
+
   window.LuachRaffle={
-    init:function(c){ctx=c;admin=c.admin;setup=newSetup();if(admin)buildAdmin();},
+    init:function(c){ctx=c;admin=c.admin;setup=newSetup();if(window.LuachVault)LuachVault.init({admin:admin,isPreview:c.isPreview,now:c.now,change:vaultChange});if(admin)buildAdmin();},
     connect:function(base){
-      base.child("raffle/show").on("value",function(s){var v=s.val();show=v&&Array.isArray(v.items)&&Array.isArray(v.prizes)&&v.startAt?v:null;listKey="";if(admin)refresh();});
+      if(window.LuachVault)LuachVault.connect(base);
+      base.child("raffle/show").on("value",function(s){rawShow=s.val();takeShow();});
+      if(admin)base.child("raffle/screens").on("value",function(s){screens=s.val()||{};refresh();});
       base.child("raffle/next").on("value",function(s){next=s.val();if(admin)fillNext();});
       if(admin)base.child("raffle/audio").on("value",function(s){audioState=s.val();refresh();});else base.child("raffle/test").on("value",function(s){soundTest(s.val());});
-      if(admin)base.child("raffle/setup").on("value",function(s){if(dirty)return;setup=normSetup(s.val());var a=document.activeElement;if(a&&a.closest&&a.closest("#raPrizes")){refresh();return;}fillAdmin();});
+      if(admin)base.child("raffle/setup").on("value",function(s){if(dirty)return;takeSetup(s.val());});
     },
-    /* תמונות התלמידים: {שם: כתובת תמונה}. לא נשמרות בקוד האתר */
-    setPhotos:function(m){photos={};Object.keys(m||{}).forEach(function(n){photos[words(n).join(" ")]=m[n];});},
     sync:sync,_t:{findIn:findIn,parseNames:parseNames,draw:draw,artFor:artFor,stockOf:stockOf}
   };
 })();
