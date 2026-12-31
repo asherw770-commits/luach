@@ -84,18 +84,18 @@
       <!-- ===== בית ===== -->
       <div class="tabpage on" data-page="home">
         <div class="hero"><div class="hero-row">
-          <div><div class="hero-k">שלום 👋</div><div class="hero-status">לוח הקומה פעיל</div></div>
+          <div><div class="hero-k">שלום 👋</div><div class="hero-status" id="heroStatus">בודק את המסך…</div></div>
           <div class="hero-ico">📺</div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,59,48,.16)">⏻</span><span>הפעלת המסך</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">כיבוי המסך<small>המסך נהיה שחור — כאילו כבוי — עד שתדליק שוב</small></span><label class="sw"><input type="checkbox" id="displayOff"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">כיבוי המסך<small>המסך נהיה שחור — כאילו כבוי — עד שתדליק שוב</small></span><label class="sw"><input type="checkbox" id="displayOff" aria-label="כיבוי המסך"><span class="track"></span><span class="knob"></span></label></div>
           <div class="c-row"><span class="lbl">סטטוס המסך<small>האם הטלוויזיה מחוברת כעת</small></span><span class="val" id="screenStatus">בודק…</span></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(0,122,255,.16)">👁️</span><span>תצוגה מקדימה חיה</span></div>
           <div class="m-preview" id="preview"><iframe class="pv-frame" id="previewFrame" title="תצוגה מקדימה חיה של המסך" src="./?preview=1" scrolling="no" tabindex="-1"></iframe></div>
         </div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(142,142,147,.2)">🖥️</span><span>פתיחה וקישורים</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">פתיחת תצוגת המסך<small>פתח את הלוח בטלוויזיה</small></span><a class="c-btn secondary" id="openDisplay" href="./" style="width:auto;padding:8px 16px;text-decoration:none;">פתח ↗</a></div>
+          <div class="c-row"><span class="lbl">פתיחת תצוגת המסך<small>פתח את הלוח בטלוויזיה</small></span><a class="c-btn secondary" id="openDisplay" href="./" style="width:auto;padding:12px 16px;text-decoration:none;">פתח ↗</a></div>
           <div class="c-row tap" id="copyLink"><span class="lbl">העתקת קישור המסך<small id="copyHint">לפתיחה בטלוויזיה</small></span><span class="chev">⧉</span></div>
         </div></div>
       </div>
@@ -103,8 +103,8 @@
       <!-- ===== תוכן ===== -->
       <div class="tabpage" data-page="content">
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(0,122,255,.16)">💬</span><span>הודעות למסך</span></div><div class="c-group">
-          <div class="addwrap"><div class="addrow"><input id="newMsg" class="c-input" placeholder="הודעה חדשה…" maxlength="140"><button id="addMsg" class="c-btn">הוסף</button></div>
-            <div class="exprow"><span>להסרה אוטומטית עד תאריך</span><input id="newMsgExp" type="date"></div></div>
+          <div class="addwrap"><div class="addrow"><input id="newMsg" aria-label="הודעה חדשה" class="c-input" placeholder="הודעה חדשה…" maxlength="140"><button id="addMsg" class="c-btn">הוסף</button></div>
+            <div class="exprow"><span>להסרה אוטומטית עד תאריך</span><input id="newMsgExp" aria-label="להסיר את ההודעה אוטומטית בתאריך" type="date"></div></div>
           <div id="adminMsgs"></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,45,85,.16)">🖼️</span><span>תמונות וסרטונים</span></div><div class="c-group">
@@ -118,7 +118,7 @@
           <div id="adminMedia"></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,69,58,.16)">📹</span><span>סרטון יומי מתוזמן</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">הפעלה<small>מתנגן אוטומטית פעם ביום, ואז חוזר ללוח</small></span><label class="sw"><input type="checkbox" id="dailyEnabled"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">הפעלה<small>מתנגן אוטומטית פעם ביום, ואז חוזר ללוח</small></span><label class="sw"><input type="checkbox" id="dailyEnabled" aria-label="הפעלה"><span class="track"></span><span class="knob"></span></label></div>
           <div class="c-row"><span class="lbl">שעת ניגון<small>30 דק׳ לפני כיבוי אורות (זז עם השעה)</small></span><span class="val"><b id="dailyTimeShow">—</b></span></div>
           <div class="addwrap"><label class="c-btn" for="dailyFile" style="cursor:pointer;text-align:center;display:block">⬆️ העלאת סרטון היום (עד 7 דק׳)</label><input id="dailyFile" type="file" accept="video/*" hidden></div>
           <div id="dailyProgress" class="up-prog" aria-live="polite" hidden></div>
@@ -127,8 +127,8 @@
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,45,85,.18)">📺</span><span>שידור חי / יוטיוב</span></div><div class="c-group">
           <div class="c-row"><span class="lbl">קישור לשידור<small>יוטיוב, שידור חי, או קישור וידאו (mp4/m3u8)</small></span></div>
-          <div class="addwrap"><div class="addrow"><input id="bcUrl" class="c-input" placeholder="הדבק כאן קישור…"><button id="bcStart" class="c-btn" style="flex:none">▶ הקרן</button></div></div>
-          <div class="c-row"><span class="lbl">מצב<small id="bcStatus">⚫ כבוי</small></span><button id="bcStop" class="c-btn sec" style="flex:none">⏹ עצור שידור</button></div>
+          <div class="addwrap"><div class="addrow"><input id="bcUrl" aria-label="קישור לשידור" class="c-input" placeholder="הדבק כאן קישור…"><button id="bcStart" class="c-btn" style="flex:none">▶ הקרן</button></div></div>
+          <div class="c-row"><span class="lbl">מצב<small id="bcStatus">⚫ כבוי</small></span><button id="bcStop" class="c-btn secondary slim">⏹ עצור שידור</button></div>
           <div class="c-note">אם הרשת חוסמת את המקור (למשל יוטיוב) — זה לא יוצג; צריך מקור שהסינון מתיר.</div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(88,86,214,.16)">🕯️</span><span>תמונת הרבי היומית</span></div><div class="c-group">
@@ -152,28 +152,28 @@
       <!-- ===== זמנים ===== -->
       <div class="tabpage" data-page="times">
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(88,86,214,.16)">🌙</span><span>כיבוי אורות</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">הלילה<small>ברירת מחדל <b id="loDefault">22:00</b> · מתאפס מחר</small></span><input id="loTime" type="time"></div>
+          <div class="c-row"><span class="lbl">הלילה<small>ברירת מחדל <b id="loDefault">22:00</b> · מתאפס מחר</small></span><input id="loTime" aria-label="שעת כיבוי אורות הלילה" type="time"></div>
           <div class="chips"><button data-lo="22:00">22:00</button><button data-lo="22:15">22:15</button><button data-lo="22:40">22:40</button><button data-lo="23:15">23:15</button><button id="loReset" class="ghost">↺ ברירת מחדל</button></div>
-          <div class="c-row"><span class="lbl">להציג במסך</span><label class="sw"><input type="checkbox" id="loEnabled"><span class="track"></span><span class="knob"></span></label></div>
-          <div class="c-row"><span class="lbl">עמעום לילה<small>המסך מחשיך אחרי כיבוי אורות</small></span><label class="sw"><input type="checkbox" id="nightDim"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">להציג במסך</span><label class="sw"><input type="checkbox" id="loEnabled" aria-label="להציג במסך"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">עמעום לילה<small>המסך מחשיך אחרי כיבוי אורות</small></span><label class="sw"><input type="checkbox" id="nightDim" aria-label="עמעום לילה"><span class="track"></span><span class="knob"></span></label></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(52,199,89,.16)">📱</span><span>הפקדת טלפונים</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">שעת יעד<small>סוף ההפקדה</small></span><input id="pdTime" type="time"></div>
-          <div class="c-row"><span class="lbl">להציג ספירה לאחור</span><label class="sw"><input type="checkbox" id="pdEnabled"><span class="track"></span><span class="knob"></span></label></div>
-          <div class="c-row"><span class="lbl">הפקדת ערב<small>תמיד 10 דק׳ לפני כיבוי אורות</small></span><label class="sw"><input type="checkbox" id="pdEveningEnabled"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">שעת יעד<small>סוף ההפקדה</small></span><input id="pdTime" aria-label="שעת יעד להפקדת טלפונים" type="time"></div>
+          <div class="c-row"><span class="lbl">להציג ספירה לאחור</span><label class="sw"><input type="checkbox" id="pdEnabled" aria-label="להציג ספירה לאחור"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">הפקדת ערב<small>תמיד 10 דק׳ לפני כיבוי אורות</small></span><label class="sw"><input type="checkbox" id="pdEveningEnabled" aria-label="הפקדת ערב"><span class="track"></span><span class="knob"></span></label></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(48,176,199,.18)">🌅</span><span>סוף זמן ק״ש</span></div><div class="c-group">
           <div class="c-row"><span class="lbl">מחושב להיום (בעל התניא)<small>כיול להתאמה ללוח כולל חב״ד</small></span><span class="val"><b id="ksFinal">—</b></span></div>
-          <div class="c-row"><span class="lbl">כיול בדקות</span><div class="stepper"><button id="ksMinus">−</button><span class="sval" id="ksOffVal">0</span><button id="ksPlus">+</button></div></div>
-          <div class="c-row"><span class="lbl">להציג סוף זמן ק״ש</span><label class="sw"><input type="checkbox" id="ksShow"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">כיול בדקות</span><div class="stepper"><button id="ksMinus" aria-label="פחות דקה">−</button><span class="sval" id="ksOffVal">0</span><button id="ksPlus" aria-label="עוד דקה">+</button></div></div>
+          <div class="c-row"><span class="lbl">להציג סוף זמן ק״ש</span><label class="sw"><input type="checkbox" id="ksShow" aria-label="להציג סוף זמן ק״ש"><span class="track"></span><span class="knob"></span></label></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,149,0,.16)">🕯️</span><span>מצב שבת</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">מצב שבת אוטומטי<small>מסתיר ספירות ומציג "גוט שבת"</small></span><label class="sw"><input type="checkbox" id="shabbatMode"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">מצב שבת אוטומטי<small>מסתיר ספירות ומציג "גוט שבת"</small></span><label class="sw"><input type="checkbox" id="shabbatMode" aria-label="מצב שבת אוטומטי"><span class="track"></span><span class="knob"></span></label></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(99,99,102,.2)">🌑</span><span>כיבוי מסך בלילה</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">כיבוי אוטומטי<small>המסך נהיה שחור בשעות הלילה — מגן על הטלוויזיה</small></span><label class="sw"><input type="checkbox" id="scEnabled"><span class="track"></span><span class="knob"></span></label></div>
-          <div class="c-row"><span class="lbl">כיבוי בשעה</span><input id="scStart" type="time"></div>
-          <div class="c-row"><span class="lbl">חזרה בשעה</span><input id="scEnd" type="time"></div>
+          <div class="c-row"><span class="lbl">כיבוי אוטומטי<small>המסך נהיה שחור בשעות הלילה — מגן על הטלוויזיה</small></span><label class="sw"><input type="checkbox" id="scEnabled" aria-label="כיבוי אוטומטי"><span class="track"></span><span class="knob"></span></label></div>
+          <div class="c-row"><span class="lbl">כיבוי בשעה</span><input id="scStart" aria-label="שעת כיבוי המסך" type="time"></div>
+          <div class="c-row"><span class="lbl">חזרה בשעה</span><input id="scEnd" aria-label="שעת חזרת המסך" type="time"></div>
           <div class="addwrap" style="margin-top:4px"><button id="wakeBtn" class="c-btn">💡 הדלק מסך עכשיו</button></div>
           <div class="c-note">הקשה על המסך השחור בטלוויזיה מציגה את הלוח ל-2 דקות. הכפתור למעלה מדליק את המסך מרחוק ל-30 דקות (גם בשעות הלילה), ואז חוזר לבד למצב לילה.</div>
         </div></div>
@@ -182,19 +182,17 @@
       <!-- ===== עיצוב ===== -->
       <div class="tabpage" data-page="design">
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,45,85,.16)">🎨</span><span>עיצוב המסך</span></div><div class="c-group">
-          <div class="c-row"><span class="lbl">איך הלוח נראה<small id="viewNote"></small></span></div>
+          <div class="c-row"><span class="lbl">איך הלוח נראה<small id="viewNote" aria-live="polite"></small></span></div>
+          <div class="dz-wrap"><div class="m-preview" id="designBox"><iframe class="pv-frame" id="designFrame" title="תצוגה מקדימה של העיצוב שנבחר" scrolling="no" tabindex="-1"></iframe></div>
+            <button type="button" class="c-btn" id="viewGo" disabled>מוצג עכשיו במסך</button></div>
           <div class="chips big" id="viewChips" role="group" aria-label="איך הלוח נראה"><button type="button" data-view="">רגיל</button><button type="button" data-view="split">הכל יחד</button><button type="button" data-view="notes">לוח פתקים</button><button type="button" data-view="770">770</button><button type="button" data-view="news">עיתון</button><button type="button" data-view="book">ספר</button><button type="button" data-view="stripes">פסים</button><button type="button" data-view="cinema">קולנוע</button><button type="button" data-view="digits">ספרות ענק</button><button type="button" data-view="relief">תבליט</button></div>
-          <div class="themes" id="themeGrid"></div>
-          <div class="c-row"><span class="lbl">מעבר אוטומטי בין רקעים<small>מחליף רקע לפי זמן</small></span></div>
-          <div class="chips" id="rotateChips"><button data-rot="0">כבוי</button><button data-rot="30">30 דק׳</button><button data-rot="60">שעה</button><button data-rot="360">6 שעות</button><button data-rot="1440">יום</button></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,149,0,.16)">☀️</span><span>בהירות המסך</span></div><div class="c-group">
           <div class="c-row"><span class="lbl">עוצמת בהירות<small>בהירות התצוגה בטלוויזיה</small></span><span class="val"><b id="brightVal">100%</b></span></div>
-          <div class="brightrow"><span class="bico sm">🌙</span><input type="range" id="brightRange" min="20" max="100" step="5" value="100" class="brange"><span class="bico lg">☀️</span></div>
+          <div class="brightrow"><span class="bico sm">🌙</span><input type="range" id="brightRange" aria-label="עוצמת בהירות" min="20" max="100" step="5" value="100" class="brange"><span class="bico lg">☀️</span></div>
           <div class="chips" id="brightChips"><button data-br="100">100%</button><button data-br="75">75%</button><button data-br="50">50%</button><button data-br="30">30%</button></div>
         </div></div>
-        <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(142,142,147,.2)">📚</span><span>ספריית עיצובים</span></div><div class="c-group">
-          <a class="c-row tap" href="./backgrounds.html" target="_blank" style="text-decoration:none;color:inherit;"><span class="lbl">כל הרקעים<small>100 עיצובים · 10 סגנונות</small></span><span class="chev">↗</span></a>
+        <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(142,142,147,.2)">📚</span><span>תאריכים ותמונות</span></div><div class="c-group">
           <a class="c-row tap" href="./dates.html" target="_blank" style="text-decoration:none;color:inherit;"><span class="lbl">כל התאריכים<small>כל אירועי דברי ימי חב״ד + תמונות</small></span><span class="chev">↗</span></a>
         </div></div>
       </div>
@@ -308,6 +306,9 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   if(location.hash==="#admin"||location.hash==="#manage"){
     mode="manage";
   }
+  var designView=/[?&]design=1/.test(location.search)?((/[?&]view=(\w*)/.exec(location.search)||[])[1]||""):null; // תצוגה מקדימה של עיצוב אחד בלשונית עיצוב
+  if(designView!==null)window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&typeof e.data.luachView==="string"){designView=e.data.luachView;renderClock();}});
+  function forceDesign(){if(designView===null)return;config.richMode=!!designView;if(designView)config.richStyle=designView;config.shabbatMode=config.displayOff=config.dailyVidEnabled=config.bcOn=false;config.mediaMode="off";}
   var isPreview=/[?&]preview=1/.test(location.search); // רץ כ-iframe בתוך התצוגה המקדימה
   var startDay=(new Date()).toDateString();
 
@@ -316,7 +317,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function parseHM(s){if(typeof s!=="string")return null;var m=s.match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;var h=+m[1],mi=+m[2];if(h>23||mi>59)return null;return{h:h,m:mi};}
   var wakeUntil=0; // כשמקישים על המסך השחור — מציג את התצוגה לכמה דקות
   function inTimeWindow(now,startHM,endHM){var s=parseHM(startHM),e=parseHM(endHM);if(!s||!e)return false;var cur=now.getHours()*60+now.getMinutes(),a=s.h*60+s.m,b=e.h*60+e.m;if(a===b)return false;return a<b?(cur>=a&&cur<b):(cur>=a||cur<b);}
-  function screenOffNow(now){if(nowSync()<(config.wakeTs||0))return false;if(config.displayOff)return true;return !!config.screenOffEnabled&&inTimeWindow(now,config.screenOffStart,config.screenOffEnd)&&nowSync()>=wakeUntil;}
+  function screenOffNow(now){if(designView!==null)return false;if(nowSync()<(config.wakeTs||0))return false;if(config.displayOff)return true;return !!config.screenOffEnabled&&inTimeWindow(now,config.screenOffStart,config.screenOffEnd)&&nowSync()>=wakeUntil;}
   function atToday(now,h,m){var d=new Date(now);d.setHours(h,m,0,0);return d;}
   function todayKey(){var d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
   function msToMMSS(ms){var s=Math.max(0,Math.ceil(ms/1000));return pad2(Math.floor(s/60))+":"+pad2(s%60);}
@@ -474,7 +475,8 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     return "היום "+day+" שהם "+WK[w]+(rem?" ו"+RD[rem]:"")+" לעומר";
   }
   function listUpcoming(n){var out=[],base=new Date();base.setHours(12,0,0,0);for(var i=0;i<400&&out.length<n;i++){var d=new Date(base);d.setDate(d.getDate()+i);var evs=dayEvents(d);for(var j=0;j<evs.length&&out.length<n;j++)out.push({days:i,date:hebrewDate(d),cd:evs[j]});}return out;}
-  function renderUpcoming(){var box=document.getElementById("upcoming");if(!box)return;var up=listUpcoming(6);if(!up.length){box.innerHTML='<div class="c-empty">אין אירועים קרובים ברשימה.</div>';return;}var f=up[0],when=f.days===0?"היום":("בעוד "+f.days+" ימים");var html='<div class="up-card'+(f.cd.p?" has-photo":"")+'">';if(f.cd.p)html+='<img class="up-photo" src="'+f.cd.p+'" alt="" onerror="this.style.display=\'none\'">';html+='<div class="up-body"><div class="up-when">הקרוב · '+when+' · '+f.date+'</div><div class="up-title">'+f.cd.t+'</div><div class="up-story">'+f.cd.s+'</div></div></div>';for(var i=1;i<up.length;i++){var w=up[i].days===0?"היום":("בעוד "+up[i].days+" ימים");html+='<div class="up-row"><span class="up-rtitle">'+up[i].cd.t+'</span><span class="up-rwhen">'+w+'</span></div>';}box.innerHTML=html;}
+  function inDays(n){return n===0?"היום":n===1?"מחר":n===2?"בעוד יומיים":"בעוד "+n+" ימים";}
+  function renderUpcoming(){var box=document.getElementById("upcoming");if(!box)return;var up=listUpcoming(6);if(!up.length){box.innerHTML='<div class="c-empty">אין אירועים קרובים ברשימה.</div>';return;}var f=up[0],when=inDays(f.days);var html='<div class="up-card'+(f.cd.p?" has-photo":"")+'">';if(f.cd.p)html+='<img class="up-photo" src="'+f.cd.p+'" alt="" onerror="this.style.display=\'none\'">';html+='<div class="up-body"><div class="up-when">הקרוב · '+when+' · '+f.date+'</div><div class="up-title">'+f.cd.t+'</div><div class="up-story">'+f.cd.s+'</div></div></div>';for(var i=1;i<up.length;i++){var w=inDays(up[i].days);html+='<div class="up-row"><span class="up-rtitle">'+up[i].cd.t+'</span><span class="up-rwhen">'+w+'</span></div>';}box.innerHTML=html;}
   /* תמונות הרבי — מוטבעות כ-base64 מתוך rebbe-photos.js (window.REBBE_B64): נטענות ללא שום בקשת רשת, ולכן עוברות את מסנן התוכן הכשר בישיבה בדיוק כמו תמונות שמעלים (הנחשבות base64). אם מסיבה כלשהי הקובץ לא נטען — נפילה חזרה לכתובת מלאה ל-GitHub. */
   var REBBE_IMG_BASE="https://asherw770-commits.github.io/luach/photos/";
   var SHABBAT_PHOTOS=(window.REBBE_B64&&window.REBBE_B64.length)?window.REBBE_B64.slice():[
@@ -510,10 +512,10 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   var lastScreen=null,msgsU=0,serverSkew=0;
   function nowSync(){return Date.now()+serverSkew;}
   function loadCache(){try{var sk=localStorage.getItem("board_skew");if(sk!=null)serverSkew=parseInt(sk,10)||0;var c=localStorage.getItem("board_config");if(c)config=Object.assign({},DEFAULTS,JSON.parse(c));var mm=localStorage.getItem("board_msgs");if(mm){var o=JSON.parse(mm);if(o){msgsU=o.u||0;if(o.list&&o.list.length)messages=o.list;}}else{var m=localStorage.getItem("board_messages");if(m){var arr=JSON.parse(m);if(arr&&arr.length)messages=arr;}}var md=localStorage.getItem("board_media");if(md){var mo=JSON.parse(md);if(mo){mediaU=mo.u||0;if(mo.list&&mo.list.length)mediaList=mo.list;}}var dp=localStorage.getItem("board_dailyvid_played");if(dp)dailyPlayedKey=dp;}catch(e){}}
-  function saveCache(){try{localStorage.setItem("board_config",JSON.stringify(config));localStorage.setItem("board_msgs",JSON.stringify({u:msgsU,list:messages}));localStorage.setItem("board_media",JSON.stringify({u:mediaU,list:mediaList}));}catch(e){}}
+  function saveCache(){if(designView!==null)return;try{localStorage.setItem("board_config",JSON.stringify(config));localStorage.setItem("board_msgs",JSON.stringify({u:msgsU,list:messages}));localStorage.setItem("board_media",JSON.stringify({u:mediaU,list:mediaList}));}catch(e){}}
   function sortMsgs(){messages.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});}
   function fmtClock(ts){try{var d=new Date(ts);return d.getHours()+":"+pad2(d.getMinutes());}catch(e){return"";}}
-  function renderScreenStatus(){var el=$("screenStatus");if(!el)return;var ts=(lastScreen&&lastScreen.ts)||0,online=false;if(lastScreen&&lastScreen.online)online=Math.abs(nowSync()-ts)<90000;if(online){el.textContent="🟢 מחובר";el.style.color="var(--c-green)";}else{el.textContent="🔴 לא מחובר"+(ts?" · נראה "+fmtClock(ts):"");el.style.color="#ff453a";}}
+  function renderScreenStatus(){var el=$("screenStatus");if(!el)return;var ts=(lastScreen&&lastScreen.ts)||0,online=false;if(lastScreen&&lastScreen.online)online=Math.abs(nowSync()-ts)<90000;var hs=$("heroStatus");if(hs)hs.textContent=!online?"המסך לא מחובר":screenOffNow(new Date(nowSync()))?"המסך כבוי עכשיו":"המסך פעיל";if(online){el.textContent="🟢 מחובר";el.style.color="var(--c-ok)";}else{el.textContent="🔴 לא מחובר"+(ts?" · נראה "+fmtClock(ts):"");el.style.color="var(--c-bad)";}}
 
   /* אייקוני SVG מוטבעים (במקום אמוג׳י שיוצא לבן על מסך הקומה). */
   var ICON={
@@ -569,8 +571,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   var _appliedTheme=null;
   function applyThemeKey(k){var root=document.documentElement;for(var i=0;i<DVARS.length;i++)root.style.removeProperty(DVARS[i]);if(GENMAP[k]){root.setAttribute("data-theme-name","night");var c=GENMAP[k];for(var v in c)root.style.setProperty(v,c[v]);}else root.setAttribute("data-theme-name",k||"night");}
   function maybeApplyTheme(){var k=effectiveTheme();if(k!==_appliedTheme){_appliedTheme=k;applyThemeKey(k);}}
-  function updateThemeHighlight(){var g=$("themeGrid");if(g)Array.prototype.forEach.call(g.children,function(b){b.classList.toggle("active",b.getAttribute("data-theme")===(config.displayTheme||"night"));});var rg=$("rotateChips");if(rg)Array.prototype.forEach.call(rg.children,function(b){b.classList.toggle("on",(+b.getAttribute("data-rot"))===(config.themeRotate||0));});}
-  function applyTheme(){_appliedTheme=null;maybeApplyTheme();updateThemeHighlight();}
+  function applyTheme(){_appliedTheme=null;maybeApplyTheme();}
 
   var elDow=$("dow"),elHdate=$("hdate"),elZman=$("zman"),elZmanVal=$("zmanVal"),elCH=$("cH"),elCM=$("cM"),elSecFill=$("secfill"),elEvent=$("event"),elEvIcon=$("eventIcon"),elEvLabel=$("eventLabel"),elEvValue=$("eventValue"),elEvSub=$("eventSub"),elMsgs=$("msgs"),elMsgsList=$("msgsList"),elDisplay=$("display");
   var driftPos=[[0,0],[3,2],[-2,3],[2,-2],[-3,-2]],driftI=0,lastDriftMin=-1;
@@ -591,7 +592,17 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(img&&n){var idx=Math.floor(now.getTime()/12000)%n;if(img.getAttribute("data-src")!==gal[idx]){img.src=gal[idx];img.setAttribute("data-src",gal[idx]);img.classList.add("on");}if(dots){if(dots.childElementCount!==n){dots.innerHTML="";for(var i=0;i<n;i++)dots.appendChild(document.createElement("i"));}for(var j=0;j<dots.children.length;j++)dots.children[j].classList.toggle("on",j===idx);}}
   }
   var VIEW_NOTE={"":"שעון גדול במרכז",split:"שעון, תמונות, אירוע היום והיום יום",notes:"לוח שעם עם כל המידע על פתקים","770":"בניין 770 בתלת־ממד, והמידע בתוך החלונות",news:"דף עיתון עם כותרת ותמונה גדולה",book:"ספר פתוח על שולחן עץ",stripes:"פסים צבעוניים עם שעה ענקית",cinema:"תמונה על כל המסך והמידע מתחתיה",digits:"השעה בצדדים והמידע באמצע",relief:"כרטיסים בהירים בולטים"};
-  function showView(){var v=config.richMode?(VIEW_NOTE[config.richStyle]?config.richStyle:"split"):"";$("viewNote").textContent=VIEW_NOTE[v];Array.prototype.forEach.call($("viewChips").children,function(b){var on=b.getAttribute("data-view")===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});}
+  var pickedView=null; // עיצוב שנבחר לתצוגה מקדימה ועוד לא עלה למסך
+  function liveView(){return config.richMode?(VIEW_NOTE[config.richStyle]?config.richStyle:"split"):"";}
+  function showView(){
+    var live=liveView();if(pickedView===live)pickedView=null;var v=pickedView===null?live:pickedView,go=$("viewGo"),fr=$("designFrame"),name="";
+    $("viewNote").textContent=VIEW_NOTE[v];
+    Array.prototype.forEach.call($("viewChips").children,function(b){var k=b.getAttribute("data-view"),on=k===v;if(on)name=b.textContent;b.classList.toggle("on",on);b.classList.toggle("live",k===live);b.setAttribute("aria-pressed",on);});
+    go.disabled=v===live;go.textContent=v===live?"מוצג עכשיו במסך":"הצג במסך: "+name;
+    if(fr.getAttribute("data-v")!==v&&fr.src){fr.setAttribute("data-v",v);try{fr.contentWindow.postMessage({luachView:v},location.origin);}catch(e){}}
+  }
+  function openDesign(){var fr=$("designFrame"),w=$("designBox").clientWidth;if(w)fr.style.transform="scale("+(w/1280)+")";if(!fr.src){var v=pickedView===null?liveView():pickedView;fr.setAttribute("data-v",v);fr.onload=function(){fr.contentWindow.postMessage({luachView:fr.getAttribute("data-v")},location.origin);};fr.src="./?preview=1&design=1&view="+v;}}
+  window._openDesign=openDesign;window.addEventListener("resize",function(){if($("designBox").clientWidth)openDesign();});
   /* כל מה שהלוח יודע להציג, בשביל התצוגות המעוצבות */
   function skyFor(now){var a=sunrise(now),b=sunset(now),t=now.getTime(),M=60000;if(!a||!b)return "night";a=a.getTime();b=b.getTime();if(t>a+25*M&&t<b-35*M)return "day";return t>a-40*M&&t<b+45*M?"dusk":"night";}
   function sceneData(now){
@@ -603,7 +614,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       msgs:activeMessages().map(function(m){return String(m.text||"").trim();}).filter(Boolean),hyy:hy&&hy.s&&config.hyyMode!=="off"?hy.s:"",story:ev?{t:ev.t||"",s:ev.s||""}:null,photos:up.length?up:rp?[rp]:[]};
   }
   function renderClock(){
-    var now=new Date();
+    forceDesign();var now=new Date();
     maybeApplyTheme();
     elCH.textContent=pad2(now.getHours());elCM.textContent=pad2(now.getMinutes());
     if(elSecFill)elSecFill.style.width=((now.getSeconds()+now.getMilliseconds()/1000)/60*100).toFixed(2)+"%";
@@ -625,7 +636,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(csEl){
       var _evs=storyCards(now);
       var cd=_evs.length?_evs[Math.floor(now.getTime()/90000)%_evs.length]:null;
-      var showStory=cd&&!onShab&&!config.richMode&&(Math.floor(now.getTime()/1000)%90)<15;
+      var showStory=designView===null&&cd&&!onShab&&!config.richMode&&(Math.floor(now.getTime()/1000)%90)<15;
       if(showStory){
         if(csEl.hidden){
           iconText(document.getElementById("csEyebrow"),cd.hy?ICON.book:ICON.cal,(cd.hy?"היום יום · ":"היום בדברי ימי חב״ד · ")+hebrewDate(now));
@@ -658,7 +669,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(config.nightDim&&loD&&!onShab){var loH=loD.h+loD.m/60;dim=(h>=loH)||(h<DIM_END_H);}
     elDisplay.classList.toggle("dimmed",dim);applyBrightness();fitScreen();
     var scEl=document.getElementById("screenOff");if(scEl)scEl.classList.toggle("on",screenOffNow(now));
-    var rafOn=!!window.LuachRaffle&&LuachRaffle.sync(screenOffNow(now)||onShab);document.body.classList.toggle("bg-still",rafOn||!!scene);
+    var rafOn=!!window.LuachRaffle&&LuachRaffle.sync(designView!==null||screenOffNow(now)||onShab);document.body.classList.toggle("bg-still",rafOn||!!scene);
     if(rafOn){if(mediaActive)stopMedia();if(dailyPlaying)endDaily(null);var _bs=$("bcStage");if(_bs&&_bcKey){destroyHls();_bs.innerHTML="";_bcKey="";$("bcShow").classList.remove("on");}}
     else if(syncBroadcast(now)){/* שידור חי משתלט על המסך */}
     else if(maybeDaily(now)){var _dmc=document.getElementById("mediaClock");if(_dmc)_dmc.textContent=pad2(now.getHours())+":"+pad2(now.getMinutes());}
@@ -821,13 +832,13 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     var s=$("bcStatus");if(s){if(config.bcOn&&config.bcUrl){s.textContent="🔴 משדר כעת";s.style.color="#ff453a";}else{s.textContent="⚫ כבוי";s.style.color="";}}
   }
   function updateRebbeUI(){var rm=config.rebbeMode||"off";var rc=$("rebbeChips");if(rc)Array.prototype.forEach.call(rc.children,function(b){b.classList.toggle("on",b.getAttribute("data-rm")===rm);});buildRebbeGallery();}
-  function buildRebbeGallery(){var g=$("rebbeGallery");if(!g)return;var p=window.REBBE_B64||[];if(!p.length){g.innerHTML="";return;}var hid=rebbeHiddenArr(),todaySrc=rebbePhotoFor(new Date());g.innerHTML="";p.forEach(function(src,i){var isHid=hid.indexOf(i)>=0,isToday=(!isHid&&src===todaySrc);var cell=document.createElement("button");cell.type="button";cell.className="rg-cell"+(isHid?" off":"")+(isToday?" today":"");var im=document.createElement("img");im.src=src;im.alt="";im.loading="lazy";cell.appendChild(im);var tag=document.createElement("span");tag.className="rg-tag";tag.textContent=isToday?"מוצגת היום":(isHid?"מוסתרת":"");cell.appendChild(tag);cell.addEventListener("click",function(){toggleRebbeHidden(i);});g.appendChild(cell);});}
+  function buildRebbeGallery(){var g=$("rebbeGallery");if(!g)return;var p=window.REBBE_B64||[];if(!p.length){g.innerHTML="";return;}var hid=rebbeHiddenArr(),todaySrc=rebbePhotoFor(new Date());g.innerHTML="";p.forEach(function(src,i){var isHid=hid.indexOf(i)>=0,isToday=(!isHid&&src===todaySrc);var cell=document.createElement("button");cell.type="button";cell.className="rg-cell"+(isHid?" off":"")+(isToday?" today":"");cell.setAttribute("aria-label","תמונה "+(i+1)+(isToday?", מוצגת היום":isHid?", מוסתרת":""));cell.setAttribute("aria-pressed",isHid?"false":"true");var im=document.createElement("img");im.src=src;im.alt="";im.loading="lazy";cell.appendChild(im);var tag=document.createElement("span");tag.className="rg-tag";tag.textContent=isToday?"מוצגת היום":(isHid?"מוסתרת":"");cell.appendChild(tag);cell.addEventListener("click",function(){toggleRebbeHidden(i);});g.appendChild(cell);});}
   function toggleRebbeHidden(i){var hid=rebbeHiddenArr(),k=hid.indexOf(i),total=(window.REBBE_B64||[]).length;if(k>=0){hid.splice(k,1);}else{if(hid.length>=total-1){toast("צריך להשאיר לפחות תמונה אחת");return;}hid.push(i);}config.rebbeHide=hid.join(",");buildRebbeGallery();saveConfig().then(function(){toast(k>=0?"התמונה הוחזרה ✓":"התמונה הוסתרה ✓");});}
   function updateOffNotes(){var a=$("mediaOff"),b=$("dailyOff");if(a)a.hidden=!(mediaList.length&&(config.mediaMode||"off")==="off");if(b)b.hidden=!(config.dailyVidUrl&&!config.dailyVidEnabled);}
   function updateMediaUI(){updateOffNotes();var mm=config.mediaMode||"off";var mc=$("mediaModeChips");if(mc)Array.prototype.forEach.call(mc.children,function(b){b.classList.toggle("on",b.getAttribute("data-mm")===mm);});var dv=config.mediaDwell||8;var dc=$("mediaDwellChips");if(dc)Array.prototype.forEach.call(dc.children,function(b){b.classList.toggle("on",(+b.getAttribute("data-dw"))===dv);});var dvl=$("mediaDwellVal");if(dvl)dvl.textContent=dv;}
   function renderAdminMedia(){
     var box=$("adminMedia");if(!box)return;updateMediaUI();updateOffNotes();box.innerHTML="";
-    if(!mediaList.length){box.innerHTML='<div style="opacity:.6;font-size:13px;padding:8px 2px">אין מדיה עדיין — העלה תמונות או סרטונים למעלה.</div>';return;}
+    if(!mediaList.length){box.innerHTML='<div class="c-empty">אין מדיה עדיין — העלה תמונות או סרטונים למעלה.</div>';return;}
     mediaList.forEach(function(it,i){
       var row=document.createElement("div");row.className="med";
       var th=document.createElement("div");th.className="med-t";
@@ -876,7 +887,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
         var u=config.dailyVidUrl,n=config.dailyVidName;config.dailyVidUrl="";config.dailyVidName="";saveConfig();renderDailyUI();
         undo("הסרטון היומי הוסר",function(){config.dailyVidUrl=u;config.dailyVidName=n;saveConfig();renderDailyUI();});}));
       if(!LuachVideo.isFb(config.dailyVidUrl)){var v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.style.cssText="display:block;width:calc(100% - 32px);margin:10px 16px 14px;max-height:170px;border-radius:10px;background:#000";LuachVideo.attach(v,cldWeb(config.dailyVidUrl),function(){},function(){});box.appendChild(v);}
-    }else box.innerHTML='<div style="opacity:.6;font-size:13px;padding:6px 2px">עדיין לא הועלה סרטון. העלה את סרטון היום למעלה.</div>';
+    }else box.innerHTML='<div class="c-empty">עדיין לא הועלה סרטון. העלה את סרטון היום למעלה.</div>';
   }
   /* שורת התקדמות להעלאה: טקסט ופס */
   function progress(el,txt,pct,err){if(!el)return;el.hidden=false;el.classList.toggle("err",!!err);el.textContent=txt;if(pct!=null){var b=document.createElement("b"),i=document.createElement("i");i.style.width=pct+"%";b.appendChild(i);el.appendChild(b);}}
@@ -943,7 +954,6 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function renderMessages(){var list=activeMessages();if(!list.length){elMsgs.hidden=true;elMsgsList.innerHTML="";return;}elMsgsList.innerHTML="";list.forEach(function(m){var li=document.createElement("li");linkify(li,m.text||"");elMsgsList.appendChild(li);});elMsgs.hidden=false;}
 
   var toastT;function toast(msg){var t=$("toast");if(!t)return;t.textContent=msg||"נשמר ✓";t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},1400);}
-  function buildThemeGrid(){var g=$("themeGrid");if(!g)return;g.innerHTML="";THEMES.forEach(function(t){var b=document.createElement("button");b.className="theme-opt";b.setAttribute("data-theme",t.k);var sw=document.createElement("div");sw.className="theme-sw";sw.style.background=t.bg;sw.style.color=t.fg;sw.textContent="12:45";var nm=document.createElement("span");nm.className="theme-name";nm.textContent=t.n;b.appendChild(sw);b.appendChild(nm);b.addEventListener("click",function(){config.displayTheme=t.k;config.themeRotate=0;applyTheme();saveConfig().then(function(){toast("העיצוב עודכן ✓");});});g.appendChild(b);});}
 
   function brightnessVal(){var b=config.brightness;return (b==null||isNaN(b))?100:Math.max(20,Math.min(100,b));}
   /* על מסך גדול מ-1080p הטקסט גדל יחד עם המסך */
@@ -954,8 +964,6 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function setupConsole(){
     $("openDisplay").setAttribute("href",location.pathname);
     $("copyLink").addEventListener("click",function(){var url=location.origin+location.pathname;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast("הקישור הועתק ✓");},function(){$("copyHint").textContent=url;});}else $("copyHint").textContent=url;});
-    buildThemeGrid();
-    Array.prototype.forEach.call(document.querySelectorAll("[data-rot]"),function(b){b.addEventListener("click",function(){config.themeRotate=+b.getAttribute("data-rot");applyTheme();saveConfig().then(function(){toast(config.themeRotate?"מעבר רקעים הופעל ✓":"מעבר רקעים כבוי");});});});
     renderUpcoming();
     var loTime=$("loTime");
     loTime.addEventListener("change",function(){if(!parseHM(loTime.value))return;config.lightsOutOverride=loTime.value;config.lightsOutOverrideDate=todayKey();saveConfig().then(function(){toast();});});
@@ -971,7 +979,8 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     $("ksShow").addEventListener("change",function(){config.ksShow=$("ksShow").checked;saveConfig().then(function(){toast();});});
     $("shabbatMode").addEventListener("change",function(){config.shabbatMode=$("shabbatMode").checked;saveConfig().then(function(){toast();});});
     Array.prototype.forEach.call(document.querySelectorAll("#hyyChips [data-hyy]"),function(b){b.addEventListener("click",function(){config.hyyMode=b.getAttribute("data-hyy");syncInputs();saveConfig().then(function(){toast("היום יום: "+({off:"כבוי",rotate:"בסבב",always:"קבוע"}[config.hyyMode]||""));});});});
-    Array.prototype.forEach.call($("viewChips").children,function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-view");config.richMode=!!v;if(v)config.richStyle=v;showView();saveConfig().then(function(){toast("הלוח עבר לתצוגה: "+b.textContent);});});});
+    Array.prototype.forEach.call($("viewChips").children,function(b){b.addEventListener("click",function(){pickedView=b.getAttribute("data-view");showView();});});
+    $("viewGo").addEventListener("click",function(){var v=pickedView;if(v===null)return;config.richMode=!!v;if(v)config.richStyle=v;pickedView=null;showView();saveConfig().then(function(){toast("הלוח עבר לעיצוב החדש ✓");});});
     $("nightDim").addEventListener("change",function(){config.nightDim=$("nightDim").checked;saveConfig().then(function(){toast();});});
     $("scEnabled").addEventListener("change",function(){config.screenOffEnabled=$("scEnabled").checked;saveConfig().then(function(){toast(config.screenOffEnabled?"כיבוי לילה הופעל ✓":"כיבוי לילה כבוי");});});
     $("scStart").addEventListener("change",function(){if(!parseHM($("scStart").value))return;config.screenOffStart=$("scStart").value;saveConfig().then(function(){toast();});});
@@ -1022,7 +1031,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     var loTime=$("loTime");if(document.activeElement!==loTime)loTime.value=effectiveLightsOut()||config.lightsOutDefault;
     $("loEnabled").checked=!!config.lightsOutEnabled;
     var pdTime=$("pdTime");if(document.activeElement!==pdTime)pdTime.value=config.phoneDepositTime;
-    $("pdEnabled").checked=!!config.phoneDepositEnabled;$("pdEveningEnabled").checked=!!config.phoneEveningEnabled;$("ksShow").checked=!!config.ksShow;$("shabbatMode").checked=!!config.shabbatMode;$("nightDim").checked=!!config.nightDim;$("scEnabled").checked=!!config.screenOffEnabled;var _scs=$("scStart");if(_scs&&document.activeElement!==_scs)_scs.value=config.screenOffStart||"01:00";var _sce=$("scEnd");if(_sce&&document.activeElement!==_sce)_sce.value=config.screenOffEnd||"06:00";updateMediaUI();var _de=$("dailyEnabled");if(_de)_de.checked=!!config.dailyVidEnabled;var _do=$("displayOff");if(_do)_do.checked=!!config.displayOff;showView();if(window._updWake)window._updWake();updateRebbeUI();updateBroadcastUI();if(window._joyFromCfg)window._joyFromCfg();renderDailyUI();var _hm=config.hyyMode||"rotate";var _hc=$("hyyChips");if(_hc)Array.prototype.forEach.call(_hc.children,function(b){b.classList.toggle("on",b.getAttribute("data-hyy")===_hm);});
+    renderScreenStatus();$("pdEnabled").checked=!!config.phoneDepositEnabled;$("pdEveningEnabled").checked=!!config.phoneEveningEnabled;$("ksShow").checked=!!config.ksShow;$("shabbatMode").checked=!!config.shabbatMode;$("nightDim").checked=!!config.nightDim;$("scEnabled").checked=!!config.screenOffEnabled;var _scs=$("scStart");if(_scs&&document.activeElement!==_scs)_scs.value=config.screenOffStart||"01:00";var _sce=$("scEnd");if(_sce&&document.activeElement!==_sce)_sce.value=config.screenOffEnd||"06:00";updateMediaUI();var _de=$("dailyEnabled");if(_de)_de.checked=!!config.dailyVidEnabled;var _do=$("displayOff");if(_do)_do.checked=!!config.displayOff;showView();if(window._updWake)window._updWake();updateRebbeUI();updateBroadcastUI();if(window._joyFromCfg)window._joyFromCfg();renderDailyUI();var _hm=config.hyyMode||"rotate";var _hc=$("hyyChips");if(_hc)Array.prototype.forEach.call(_hc.children,function(b){b.classList.toggle("on",b.getAttribute("data-hyy")===_hm);});
     $("loDefault").textContent=config.lightsOutDefault;applyTheme();refreshKs();renderAdminMessages();updateBrightUI();
   }
   function renderAdminMessages(){
@@ -1032,7 +1041,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       var row=document.createElement("div");row.className="c-row";var it=document.createElement("div");it.className="msgitem";
       var mt=document.createElement("div");mt.className="mt";var txt=document.createElement("div");txt.className="txt";txt.textContent=m.text;mt.appendChild(txt);
       if(m.expiresAt){var ex=document.createElement("div");var dd=new Date(m.expiresAt),expired=Date.now()>m.expiresAt;ex.className="ex"+(expired?"":" soon");ex.textContent=(expired?"פג · ":"עד ")+dd.getDate()+"/"+(dd.getMonth()+1);mt.appendChild(ex);}
-      var edit=document.createElement("button");edit.className="editb";edit.textContent="✎";
+      var edit=document.createElement("button");edit.className="editb";edit.textContent="✎";edit.setAttribute("aria-label","עריכת ההודעה");
       edit.addEventListener("click",function(){txt.contentEditable="true";txt.focus();function done(){txt.contentEditable="false";txt.removeEventListener("blur",done);var t=(txt.textContent||"").trim();if(t&&t!==m.text){m.text=t;saveMsgs();}else txt.textContent=m.text;}txt.addEventListener("blur",done);txt.addEventListener("keydown",function(k){if(k.key==="Enter"){k.preventDefault();txt.blur();}});});
       it.appendChild(mt);row.appendChild(it);
       var urlM=(m.text||"").match(/https?:\/\/[^\s]+/i)||(m.text||"").match(/\bwww\.[^\s]+/i);
@@ -1179,6 +1188,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
       try{localStorage.setItem("board_mg_tab",name);}catch(e){}
       try{window.scrollTo(0,0);}catch(e){}
       if(name==="home")setTimeout(rescale,40);
+      if(name==="design"&&window._openDesign)setTimeout(window._openDesign,40);
       if(name==="content"&&window._joyFromCfg)setTimeout(window._joyFromCfg,50);
     }
     Array.prototype.forEach.call(tabs,function(b){b.addEventListener("click",function(){show(b.getAttribute("data-tab"));buzz(5);});});
