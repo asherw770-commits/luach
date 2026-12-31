@@ -343,3 +343,6 @@
   body:not(.mode-manage) .tabbar{display:none;}
   @media (prefers-reduced-motion:reduce){.clock .colon,.event.pulse,body:not(.mode-manage){animation:none;}.display{transition:filter 2s ease;}}
   .chips.big button{min-height:44px}
+  /* חלקות: בלי פילטר כשהבהירות מלאה, ובלי אנימציית רקע כשתצוגה או הגרלה מכסות אותו */
+  .br1 .display:not(.dimmed){filter:none;isolation:isolate}
+  body.bg-still:not(.mode-manage){animation:none!important}
