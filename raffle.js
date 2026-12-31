@@ -3,7 +3,7 @@
    וכל מסך מצייר את ההצגה לפי השעה המסונכרנת — לכן כמה מסכים רצים יחד, וריענון באמצע ממשיך מאותו מקום. */
 (function(){
   "use strict";
-  var INTRO=6500,PACE={normal:8500,fast:5000},HOLD=15*60000,MAX_NAMES=80;
+  var INTRO=6500,PACE={normal:11000,fast:7000},HOLD=15*60000,MAX_NAMES=80;
   var ctx=null,setup=null,show=null,admin=false;
 
   /* ===== פרסים: ציורים מקוריים (לא לוגו של היצרן) וצבע לכל פרס ===== */
@@ -93,11 +93,14 @@
 .rf.won .rf-count,.rf.won .rf-name{color:var(--f)}\
 .rf-in .rf-name{animation:rfslam .5s cubic-bezier(.2,1.4,.4,1) both}\
 .rf-ticket{position:relative;flex:none;width:62.900vmin;height:88vmin;background:#050f28 center/100% 100% no-repeat;border-radius:1.6vmin;box-shadow:0 3vmin 7vmin rgba(0,0,0,.55);transform:rotate(-2deg)}\
-.rf-in .rf-ticket{animation:rfcard .75s cubic-bezier(.2,1.1,.3,1) both}\
+.rf-one .rf-ticket{visibility:hidden}\
+.rf-one.rf-tk .rf-ticket{visibility:visible;animation:rfcard .6s cubic-bezier(.2,1.1,.3,1) both}\
 @keyframes rfcard{from{transform:translateY(90vh) rotate(24deg)}to{transform:rotate(-2deg)}}\
-.rf.won .rf-ticket{animation:none;transform:rotate(0) scale(1.05);transition:transform .5s cubic-bezier(.2,1.9,.4,1)}\
-.rf-one{flex-direction:row;gap:7vmin}\
-.rf-side{width:92vmin;display:flex;flex-direction:column;align-items:center;text-align:center}\
+.rf.won .rf-one .rf-ticket{animation:none;transform:rotate(0) scale(1.05);transition:transform .5s cubic-bezier(.2,1.9,.4,1)}\
+.rf-one{flex-direction:row-reverse;gap:3vmin}\
+.rf-stage{position:relative;flex:none;width:86vmin;height:100vmin;display:flex;align-items:center;justify-content:center}\
+.rf-wheel{position:absolute;left:50%;top:50%;width:105vmin;height:105vmin;transform:translate(-52%,-46%);will-change:transform}\
+.rf-side{position:relative;z-index:2;width:84vmin;display:flex;flex-direction:column;align-items:center;text-align:center}\
 .rf-pic{position:absolute;left:50%;top:75.500%;width:38%;height:25%;transform:translate(-50%,-50%)}\
 .rf-pic svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 .6vmin .8vmin rgba(0,0,0,.4))}\
 .rf.won .rf-pic svg{transform:scale(1.45);animation:rfpop .7s cubic-bezier(.2,1.9,.4,1)}\
@@ -109,7 +112,7 @@
 .rf-foil{position:absolute;inset:0;width:100%;height:100%;transition:opacity .3s}\
 .rf-coin{position:absolute;width:15vmin;height:15vmin;margin:-7.5vmin 0 0 -7.5vmin;left:0;top:0;opacity:0;transition:opacity .2s;filter:drop-shadow(0 1.2vmin 1.4vmin rgba(0,0,0,.45))}\
 .rf-coin.on{opacity:1}\
-.rf-rail{height:9vmin;margin-top:4.4vmin;display:flex;gap:1.6vmin;align-items:center;justify-content:center;max-width:96vw}\
+.rf-rail{height:9vmin;margin-top:4.4vmin;display:flex;gap:1.6vmin;align-items:center;justify-content:center;max-width:100%}\
 .rf-chip{display:flex;align-items:center;gap:1vmin;background:#141233;color:#fff;border-radius:99px;padding:.7vmin 1vmin .7vmin 2.4vmin;font-size:2.7vmin;font-weight:600;white-space:nowrap}\
 .rf-chip svg{width:7vmin;height:5.8vmin}\
 .rf-fin{justify-content:flex-start;padding:2.6vmin 3vmin 1.6vmin}\
@@ -125,7 +128,7 @@
 .rf-cell b{font-weight:800}\
 .rf-cell span{color:#f3cf92;font-weight:600;font-size:.72em}\
 .rf-conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\
-@media (orientation:portrait){.rf-one{flex-direction:column;gap:3vmin}}\
+@media (orientation:portrait){.rf-one{flex-direction:column;gap:3vmin}.rf-stage{width:96vmin}}\
 @media (prefers-reduced-motion:reduce){.rf-rays{animation:none}}';
   var COIN='<svg class="rf-coin" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#c98a12"/><circle cx="50" cy="50" r="44" fill="#ffd23f"/><circle cx="50" cy="50" r="35" fill="none" stroke="#c98a12" stroke-width="3"/><path d="M50 27l6.6 14.2 15.4 1.9-11.4 10.6 3 15.3L50 61.500l-13.600 7.500 3-15.300L28 43.100l15.400-1.900z" fill="#c98a12"/></svg>';
   function q(s){return el.querySelector(s);}
@@ -134,13 +137,38 @@
     el=document.createElement("div");el.className="rf";el.hidden=true;
     el.innerHTML='<div class="rf-flood"></div><div class="rf-rays"></div>\
 <div class="rf-page rf-intro"><div class="rf-title">הגרלת המצטיינים</div><div class="rf-sub"></div><div class="rf-line"></div></div>\
-<div class="rf-page rf-one"><div class="rf-ticket"><div class="rf-pic"></div><div class="rf-win"></div></div><div class="rf-side"><div class="rf-count"></div><div class="rf-name"></div><div class="rf-pn"></div><div class="rf-rail"></div></div></div>\
+<div class="rf-page rf-one"><div class="rf-stage"><canvas class="rf-wheel"></canvas><div class="rf-ticket"><div class="rf-pic"></div><div class="rf-win"></div></div></div><div class="rf-side"><div class="rf-count"></div><div class="rf-name"></div><div class="rf-pn"></div><div class="rf-rail"></div></div></div>\
 <div class="rf-page rf-fin"><div class="rf-title">כל הזוכים</div><div class="rf-grid"></div></div>\
 <canvas class="rf-conf" width="1280" height="720"></canvas>';
     var card=(window.LUACH_PRIZE_PHOTOS||{}).card;if(card)q(".rf-ticket").style.backgroundImage='url("'+card+'")';
     document.getElementById("display").appendChild(el);
     conf=q(".rf-conf").getContext("2d");
   }
+  /* הגלגל נבנה פעם אחת לכל הגרלה, לפי הפרסים שבה */
+  var wheel=null,wheelId="",lastTick=0,lastTickAt=0,used=[];
+  function srcOf(key){var ph=(window.LUACH_PRIZE_PHOTOS||{})[key];return ph||"data:image/svg+xml,"+encodeURIComponent(svg("-").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" '));}
+  function makeWheel(){
+    if(wheelId===show.id)return;wheelId=show.id;wheel=null;used=[];if(!window.LuachWheel)return;
+    show.items.forEach(function(it){if(used.indexOf(it.p)<0)used.push(it.p);});
+    show.prizes.forEach(function(p,i){if(used.indexOf(i)<0)used.push(i);});used.sort(function(a,b){return a-b;});
+    var old=q(".rf-wheel"),cv=document.createElement("canvas");cv.className="rf-wheel";old.parentNode.replaceChild(cv,old);
+    try{wheel=LuachWheel.create(cv,used.map(function(k){var p=show.prizes[k];return {color:(ART[p.art]||ART.gift).c,src:srcOf(p.art)};}));}catch(e){wheel=null;}
+  }
+  /* שלבי הפריט, כחלק מהזמן שלו: סיבוב, הדגשה, הכרטיס נכנס, גירוד, זכייה */
+  var SP0=.045,SP1=.49,OUT0=.57,SC0=.625,SC1=.75;
+  function drawWheel(i,u,T,t){
+    var cv=q(".rf-wheel"),f=u/T,k=cl((f-OUT0)/.05);
+    if(!wheel||k>=1){cv.style.display="none";return;}
+    cv.style.display="";var e=k*k,enter=i?1:1-Math.pow(1-cl(u/500),3);
+    cv.style.transform="translate(-52%,-46%) translateX("+(-(e+1-enter)*110)+"vmin) rotate("+(-e*30)+"deg)";
+    var S=(SP1-SP0)*T,turns=Math.max(3,Math.round(S/900)),p=used.indexOf(show.items[i].p),pr=i?used.indexOf(show.items[i-1].p):0;
+    function at(x){return wheel.angle(i,p,pr,(x-SP0*T)/S,turns);}
+    var th=at(u),v=(at(u+8)-at(u-8))/.016;wheel.draw(th,v,t,cl((f-SP1-.01)/.02));
+    if(f>SP0&&f<SP1&&ts0>slowAt){var dt=ts0-slowAt;slowAt=ts0;if(dt<400){slowN++;slowSum+=dt;if(slowN===45){if(slowSum/45>42)wheel.lite();slowN=slowSum=0;}}}
+    var n=wheel.ticks(th);if(n!==lastTick){if(ts0-lastTickAt>42&&v>.02){lastTickAt=ts0;tone(1500+Math.random()*200,0,.035,.13);}lastTick=n;}
+  }
+  var ts0=0,slowAt=0,slowN=0,slowSum=0;
+  function cl(x){return x<0?0:x>1?1:x;}
   function page(cls){["intro","one","fin"].forEach(function(p){q(".rf-"+p).classList.toggle("on",p===cls);});}
   function setColor(p){var a=ART[p.art]||ART.gift;el.style.setProperty("--c",a.c);el.style.setProperty("--f",a.f);}
   function fit(text,big,small){var n=text.length;return n<=9?big:n>=26?small:big-(big-small)*(n-9)/17;}
@@ -153,14 +181,14 @@
   function enterItem(i){
     var p=prizeOf(i),name=show.items[i].n,one=q(".rf-one");
     page("one");el.classList.remove("won");revealed=-1;lastP=0;
-    one.classList.remove("rf-in");void one.offsetWidth;one.classList.add("rf-in");
+    makeWheel();one.classList.remove("rf-in","rf-tk");void one.offsetWidth;one.classList.add("rf-in");
     q(".rf-count").textContent="מצטיין "+(i+1)+" מתוך "+show.items.length;
-    var nm=q(".rf-name");nm.textContent=name;nm.style.fontSize=fit(name,13,8)+"vmin";
+    var nm=q(".rf-name");nm.textContent=name;nm.style.whiteSpace="nowrap";for(var z=fit(name,12,8.5);z>=5.6;z-=.2){nm.style.fontSize=z+"vmin";if(nm.scrollWidth<=nm.parentNode.clientWidth)break;}if(z<5.6)nm.style.whiteSpace="";
     q(".rf-pic").innerHTML=svg(p.art);q(".rf-win").innerHTML='<canvas class="rf-foil" width="800" height="620"></canvas>'+COIN;
     var pn=q(".rf-pn");pn.textContent=p.name;pn.style.fontSize=fit(p.name,11,6.5)+"vmin";
     foil=q(".rf-foil").getContext("2d");paintFoil();
     var rail=q(".rf-rail");rail.innerHTML="";
-    for(var k=Math.max(0,i-4);k<i;k++){var c=document.createElement("div");c.className="rf-chip";c.appendChild(document.createTextNode(show.items[k].n.length>16?show.items[k].n.slice(0,15)+"…":show.items[k].n));c.insertAdjacentHTML("beforeend",svg(prizeOf(k).art));rail.appendChild(c);}
+    for(var k=Math.max(0,i-2);k<i;k++){var c=document.createElement("div");c.className="rf-chip";c.appendChild(document.createTextNode(show.items[k].n.length>14?show.items[k].n.slice(0,13)+"…":show.items[k].n));c.insertAdjacentHTML("beforeend",svg(prizeOf(k).art));rail.appendChild(c);}
   }
   function enterFinal(){
     page("fin");el.classList.remove("won");
@@ -226,7 +254,8 @@
       if(i>=0)enterItem(i);else if(t>=end){enterFinal();if(t-end<1500){burst({art:"klik"});fanfare();}}else{enterIntro();[392,523,659].forEach(function(f,n){tone(f,.1+n*.28,.4,.16);});}
     }
     if(i>=0){
-      var u=t-INTRO-i*T,s0=Math.min(1100,T*.17),s1=T*.52;
+      var u=t-INTRO-i*T,s0=T*SC0,s1=T*SC1;ts0=ts;drawWheel(i,u,T,t);
+      if(u>=T*(OUT0+.02)&&!R.tk){R.tk=1;q(".rf-one").classList.add("rf-tk");tone(330,0,.18,.12);}
       if(u>=s0&&!R.snd){R.snd=1;if(u<s0+500)scratchSound((s1-u)/1000);}
       if(u>=s0)scratchTo(Math.min(1,(u-s0)/(s1-s0)));
       if(u>=s1&&revealed!==i){
