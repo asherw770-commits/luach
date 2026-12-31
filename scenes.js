@@ -36,6 +36,10 @@
   function content(d){
     var c={},r=rows(d),e=d.ev;
     c.date={min:20,max:110,html:function(){return '<div class="bs">בס״ד</div><div class="nw t">'+esc(d.dow)+'</div><div class="nw h">'+esc(d.hdate)+'</div>'+(d.omer?'<div class="om">'+esc(d.omer)+'</div>':'');}};
+    c.hh={min:60,max:1300,html:function(){return '<div class="nw l ck">'+d.h+'</div>';}};c.mm={min:60,max:1300,html:function(){return '<div class="nw l ck">'+d.m+'</div>';}};
+    c.dl={min:18,max:34,html:function(){return '<div class="nw">'+esc(d.dow)+', '+esc(d.hdate)+(d.omer?' · '+esc(d.omer):'')+'</div>';}};c.bar={min:10,max:20,html:function(){return '';}};
+    var one=function(t,v){return {min:20,max:60,html:function(){return '<div class="s nw">'+t+'</div>'+L(v);}};};
+    if(d.ks)c.tks=one("סוף זמן קריאת שמע",d.ks);if(d.lo)c.tlo=one("כיבוי אורות הלילה",d.lo);if(d.dailyIn)c.tvd=one("הסרטון היומי בעוד",d.dailyIn);else if(d.daily)c.tvd=one("הסרטון היומי בשעה",d.daily);
     c.clock={min:60,max:330,html:function(){return '<div class="nw l ck">'+d.h+':'+d.m+'</div>';}};
     if(e)c.ev={min:24,max:80,html:function(){return e.label?'<div class="s">'+esc(e.label)+'</div><div class="big">'+L(e.value)+'</div>'+(e.sub?'<div class="s2">'+esc(e.sub)+'</div>':''):'<div class="s one">'+esc(e.value)+'</div>';}};
     if(d.raffle!=null)c.raf={min:20,max:70,html:function(){return d.raffle?'<div class="s">הגרלה בעוד</div><div class="big">'+L(d.raffle)+'</div>':'<div class="s one">ההגרלה תכף מתחילה</div>';}};
@@ -47,7 +51,7 @@
   }
   function setPhoto(b,list,now){
     if(!list.length)return;var u=list[Math.floor(now/PHOTO)%list.length];if(b.want===u)return;b.want=u;
-    var im=new Image();im.onload=function(){if(b.want!==u)return;var old=b.img;im.className="ph";b.body.appendChild(im);b.img=im;setTimeout(function(){im.classList.add("on");if(old)setTimeout(function(){if(old.parentNode)old.remove();},900);},30);};im.src=u;}
+    var im=new Image();im.onload=function(){if(b.want!==u)return;var old=b.img;im.className="ph"+(im.naturalWidth<im.naturalHeight*1.2?" tall":"")+(im.naturalWidth<im.naturalHeight*1.65?" mid":"");b.body.appendChild(im);b.img=im;setTimeout(function(){im.classList.add("on");if(old)setTimeout(function(){if(old.parentNode)old.remove();},900);},30);};im.src=u;}
 
   /* ===== לוח פתקים ===== */
   var GAP=34;
@@ -69,22 +73,25 @@
   }
   function place(k,x,y,w,h){var s=boxes[k].el.style;s.left=x+"px";s.top=y+"px";s.width=w+"px";s.height=h+"px";}
 
-  /* ===== 770 ===== הבניין רונדר בתלת־ממד לפי צילומי החזית; המידע בלוחות זכוכית לצידו ===== */
-  var HX=930,HW=954,HG=18;
-  function layHouse(have,d){
-    var rows=[{h:226,g:0,k:[["date",.43],["clock",.57]]}],P=have.photo;
-    if(have.ev&&have.raf)rows.push({h:196,g:.1,k:[["ev",.52],["raf",.48]]});
-    else if(have.ev||have.raf){rows.push({h:236,g:.35,k:P?[[have.ev?"ev":"raf",.6],["photo",.4]]:[[have.ev?"ev":"raf",1]]});P=false;}
-    if(have.hyy)rows.push({h:176,g:.8+Math.min(3,len(d,"hyy")/120),k:[["hyy",1]]});
-    if(have.story){rows.push({h:P?230:160,g:.5+Math.min(2.4,len(d,"story")/170),k:P?[["story",.62],["photo",.38]]:[["story",1]]});P=false;}
-    if(have.msg){rows.push({h:P?230:104,g:.25+Math.min(1.6,len(d,"msg")/150),k:P?[["msg",.6],["photo",.4]]:[["msg",1]]});P=false;}
-    if(P)rows.push({h:300,g:1.5,k:[["photo",1]]});
-    var H=1080-2*34-HG*(rows.length-1),b=0,g=0,y=34;rows.forEach(function(r){b+=r.h;g+=r.g;});
-    rows.forEach(function(r){var h=Math.round(r.h+(g?(H-b)*r.g/g:0)),x=HX+HW,W=HW-HG*(r.k.length-1);
-      r.k.forEach(function(q){var w=Math.round(W*q[1]);x-=w;place(q[0],x,y,w,h);x-=HG;});y+=h+HG;});
-    if(have.times)place("times",52,1000,812,58);
+  /* ===== עזרים לתצוגות ===== */
+  /* טור: מחלק גובה בין הפריטים הקיימים. פריט: [מפתח או רשימת [מפתח,חלק], גובה בסיס, משקל] */
+  function col(x,w,y0,y1,gap,list,have){
+    var L=list.map(function(q){var k=typeof q[0]==="string"?[[q[0],1]]:q[0];k=k.filter(function(z){return have[z[0]];});return {k:k,b:q[1],g:q[2]};}).filter(function(q){return q.k.length;});
+    var H=y1-y0-gap*(L.length-1),b=0,g=0,y=y0;L.forEach(function(q){b+=q.b;g+=q.g;});
+    L.forEach(function(q){var h=Math.round(g?q.b+(H-b)*q.g/g:q.b);row(x,w,y,h,gap,q.k,have);y+=h+gap;});return y-gap;
   }
-  var SKY={},skyNow="",skyTry=0;window.LuachSky=function(k,u){SKY[k]=u;};
+  /* שורה מימין לשמאל: [[מפתח,משקל],...] */
+  function row(x,w,y,h,gap,k,have){k=k.filter(function(z){return have[z[0]];});var t=0,r=x+w;k.forEach(function(z){t+=z[1];});k.forEach(function(z){var v=Math.round((w-gap*(k.length-1))*z[1]/t);place(z[0],r-v,y,v,h);r-=v+gap;});}
+  /* מצמיד משבצת לארבע פינות בתמונה, בפרספקטיבה. q: שמאל־למעלה, ימין־למעלה, ימין־למטה, שמאל־למטה */
+  function quad(k,q){
+    var D=function(a,b){return Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2));},w=Math.round((D(q[0],q[1])+D(q[3],q[2]))/2),h=Math.round((D(q[0],q[3])+D(q[1],q[2]))/2);
+    place(k,0,0,w,h);var x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
+    var dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,de=dx1*dy2-dx2*dy1,g=(sx*dy2-dx2*sy)/de,e=(dx1*sy-sx*dy1)/de;
+    var m=[(x1-x0+g*x1)/w,(y1-y0+g*y1)/w,0,g/w,(x3-x0+e*x3)/h,(y3-y0+e*y3)/h,0,e/h,0,0,1,0,x0,y0,0,1],st=boxes[k].el.style;
+    st.transformOrigin="0 0";st.transform="matrix3d("+m.map(function(v){return v.toFixed(8);}).join(",")+")";
+  }
+  function flat(k){var st=boxes[k].el.style;st.transform="";st.transformOrigin="";}
+  var STY={},SKY={},skyNow="",skyTry=0;window.LuachSky=function(k,u){SKY[k]=u;};
   function sky(k){
     if(k===skyNow)return;
     if(SKY[k]){skyNow=k;root.setAttribute("data-sky",k);var u="url("+SKY[k]+")";back.style.backgroundImage=u;stage.style.backgroundImage=u;return;}
@@ -94,13 +101,13 @@
 
   /* ===== במה ===== */
   function build(style){
-    root.innerHTML="";boxes={};lay="";cur=style;root.className="scene sc-"+style;back=el("div","sc-back",root);skyNow="";skyTry=0;stage=el("div","sc-stage",root);
-    ["photo","date","clock","ev","times","raf","hyy","story","msg"].forEach(function(k){
+    root.innerHTML="";boxes={};lay="";cur=style;root.className="scene sc-"+style+(STY[style].x?" sx":"");back=el("div","sc-back",root);skyNow="";skyTry=0;stage=el("div","sc-stage",root);
+    var S=STY[style];if(S.deco)el("div","deco",stage).innerHTML=S.deco;(S.keys||["photo","date","clock","ev","times","raf","hyy","story","msg"]).forEach(function(k){
       var e=el("div","bx b-"+k,stage),b={el:e,body:el("div","bd",e),pages:[],sig:""};if(k!=="photo")b.in=el("div","in",b.body);
       if(style==="notes"){e.style.transform="rotate("+NOTES.tilt[k]+"deg)";if(NOTES.pins[k])el("div","pin",e).style.setProperty("--p",NOTES.pins[k]);else el("div","tape",e);}
-      if(k==="clock")b.sec=el("div","sb",e).appendChild(document.createElement("i"));
+      if(k==="clock"||k==="bar")b.sec=el("div","sb",e).appendChild(document.createElement("i"));
       boxes[k]=b;});
-    if(!document.fonts)fontsOk=true;else if(!fontsOk)Promise.all(["40px LuachLevin","40px LuachDigits","700 40px LuachDigits","500 40px LuachFrank","800 40px LuachFrank"].map(function(f){return document.fonts.load(f,"אב12");})).catch(function(){}).then(function(){fontsOk=true;});
+    fontsOk=!document.fonts;if(document.fonts){var F=S.fonts||["40px LuachLevin","700 40px LuachDigits"],n=style;Promise.all(F.map(function(f){return document.fonts.load(f,"אב12");})).catch(function(){}).then(function(){if(cur===n)fontsOk=true;});}
     size();
   }
   function size(){if(!stage)return;var W=root.clientWidth,H=root.clientHeight,k=Math.min(W/1920,H/1080);stage.style.transform="translate("+((W-1920*k)/2+dr[0])+"px,"+((H-1080*k)/2+dr[1])+"px) scale("+k+")";}
@@ -111,12 +118,14 @@
     if(root._w!==root.clientWidth+"x"+root.clientHeight){root._w=root.clientWidth+"x"+root.clientHeight;size();}
     var c=content(d),have={},k;for(k in boxes)have[k]=k==="photo"?!!d.photos.length:!!c[k];
     var key=JSON.stringify([have,len(d,"msg"),len(d,"hyy"),len(d,"story"),!!d.omer]);
-    if(key!==lay){lay=key;for(k in boxes)boxes[k].el.hidden=!have[k];(style==="770"?layHouse:layNotes)(have,d);}
-    if(style==="770")sky(d.sky||"night");
-    for(k in c)put(boxes[k],c[k],d.now);
+    if(key!==lay){lay=key;for(k in boxes)boxes[k].el.hidden=!have[k];STY[style].lay(have,d);}
+    if(STY[style].sky)sky(d.sky||"night");
+    var lim=STY[style].lim||{};for(k in lim)if(c[k]){c[k].min=lim[k][0];c[k].max=lim[k][1];}
+    for(k in c)if(boxes[k]&&have[k])put(boxes[k],c[k],d.now);
     stage.style.visibility=fontsOk?"":"hidden";
     if(have.photo)setPhoto(boxes.photo,d.photos,d.now);
-    boxes.clock.sec.style.width=d.sec+"%";
+    (boxes.clock||boxes.bar).sec.style.width=d.sec+"%";
   }
-  window.LuachScene={has:function(s){return s==="notes"||s==="770";},render:render,drift:function(p){if(p[0]!==dr[0]||p[1]!==dr[1]){dr=p;size();}},clear:function(){if(root){root.innerHTML="";root=stage=null;cur="";}},_b:function(){return boxes;}};
+  STY.notes={lay:layNotes};
+  window.LuachScene={has:function(s){return !!STY[s];},render:render,add:function(k,o){STY[k]=o;},col:col,row:row,place:place,quad:quad,flat:flat,len:len,drift:function(p){if(p[0]!==dr[0]||p[1]!==dr[1]){dr=p;size();}},clear:function(){if(root){root.innerHTML="";root=stage=null;cur="";}},_b:function(){return boxes;}};
 })();

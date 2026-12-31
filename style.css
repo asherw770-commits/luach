@@ -342,3 +342,4 @@
   .tabbar button.on .ti{transform:translateY(-1px) scale(1.08);}
   body:not(.mode-manage) .tabbar{display:none;}
   @media (prefers-reduced-motion:reduce){.clock .colon,.event.pulse,body:not(.mode-manage){animation:none;}.display{transition:filter 2s ease;}}
+  .chips.big button{min-height:44px}
