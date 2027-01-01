@@ -185,7 +185,7 @@
           <div class="c-row"><span class="lbl">איך הלוח נראה<small id="viewNote" aria-live="polite"></small></span></div>
           <div class="dz-wrap"><div class="m-preview" id="designBox"><iframe class="pv-frame" id="designFrame" title="תצוגה מקדימה של העיצוב שנבחר" scrolling="no" tabindex="-1"></iframe></div>
             <button type="button" class="c-btn" id="viewGo" disabled>מוצג עכשיו במסך</button></div>
-          <div class="chips big" id="viewChips" role="group" aria-label="איך הלוח נראה"><button type="button" data-view="">רגיל</button><button type="button" data-view="split">הכל יחד</button><button type="button" data-view="notes">לוח פתקים</button><button type="button" data-view="770">770</button><button type="button" data-view="news">עיתון</button><button type="button" data-view="book">ספר</button><button type="button" data-view="stripes">פסים</button><button type="button" data-view="cinema">קולנוע</button><button type="button" data-view="digits">ספרות ענק</button><button type="button" data-view="relief">תבליט</button></div>
+          <div class="vgrid" id="viewChips" role="group" aria-label="איך הלוח נראה"></div>
         </div></div>
         <div class="c-section"><div class="c-hdr"><span class="hi" style="background:rgba(255,149,0,.16)">☀️</span><span>בהירות המסך</span></div><div class="c-group">
           <div class="c-row"><span class="lbl">עוצמת בהירות<small>בהירות התצוגה בטלוויזיה</small></span><span class="val"><b id="brightVal">100%</b></span></div>
@@ -598,16 +598,21 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     if(img&&n){var idx=Math.floor(now.getTime()/12000)%n;if(img.getAttribute("data-src")!==gal[idx]){img.src=gal[idx];img.setAttribute("data-src",gal[idx]);img.classList.add("on");}if(dots){if(dots.childElementCount!==n){dots.innerHTML="";for(var i=0;i<n;i++)dots.appendChild(document.createElement("i"));}for(var j=0;j<dots.children.length;j++)dots.children[j].classList.toggle("on",j===idx);}}
   }
   var VIEW_NOTE={"":"שעון גדול במרכז",split:"שעון, תמונות, אירוע היום והיום יום",notes:"לוח שעם עם כל המידע על פתקים","770":"בניין 770 בתלת־ממד, והמידע בתוך החלונות",news:"דף עיתון עם כותרת ותמונה גדולה",book:"ספר פתוח על שולחן עץ",stripes:"פסים צבעוניים עם שעה ענקית",cinema:"תמונה על כל המסך והמידע מתחתיה",digits:"השעה בצדדים והמידע באמצע",relief:"כרטיסים בהירים בולטים"};
+  var VIEW_NAME={"":"רגיל",split:"הכל יחד",notes:"לוח פתקים","770":"770",news:"עיתון",book:"ספר",stripes:"פסים",cinema:"קולנוע",digits:"ספרות ענק",relief:"תבליט"},VIEW_LIST=["","split","notes","770","news","book","stripes","cinema","digits","relief"];
+  (function(){var D=window.LuachScene&&LuachScene.designs||{},n;for(n in D){VIEW_LIST.push("d"+n);VIEW_NAME["d"+n]=D[n];VIEW_NOTE["d"+n]="עיצוב מספר "+n+": "+D[n];}
+    VIEW_LIST.forEach(function(k){var b=document.createElement("button"),i=document.createElement("i"),s=document.createElement("span");b.type="button";b.setAttribute("data-view",k);s.textContent=(k.charAt(0)==="d"&&+k.slice(1)?k.slice(1)+" · ":"")+VIEW_NAME[k];b.appendChild(i);b.appendChild(s);$("viewChips").appendChild(b);});})();
+  function paintThumbs(){var T=window.LUACH_THUMBS||{};Array.prototype.forEach.call($("viewChips").children,function(b){var u=T[b.getAttribute("data-view")||"_"];if(u&&!b.firstChild.style.backgroundImage)b.firstChild.style.backgroundImage="url("+u+")";});}
+  function loadThumbs(){[1,2,3,4].forEach(function(n){if(loadThumbs[n])return;loadThumbs[n]=1;var s=document.createElement("script");s.src="thumbs-"+n+".js";s.onload=paintThumbs;s.onerror=function(){loadThumbs[n]=0;s.remove();};document.head.appendChild(s);});}
   var pickedView=null; // עיצוב שנבחר לתצוגה מקדימה ועוד לא עלה למסך
   function liveView(){return config.richMode?(VIEW_NOTE[config.richStyle]?config.richStyle:"split"):"";}
   function showView(){
     var live=liveView();if(pickedView===live)pickedView=null;var v=pickedView===null?live:pickedView,go=$("viewGo"),fr=$("designFrame"),name="";
     $("viewNote").textContent=VIEW_NOTE[v];
-    Array.prototype.forEach.call($("viewChips").children,function(b){var k=b.getAttribute("data-view"),on=k===v;if(on)name=b.textContent;b.classList.toggle("on",on);b.classList.toggle("live",k===live);b.setAttribute("aria-pressed",on);});
+    Array.prototype.forEach.call($("viewChips").children,function(b){var k=b.getAttribute("data-view"),on=k===v;if(on)name=VIEW_NAME[k];b.classList.toggle("on",on);b.classList.toggle("live",k===live);b.setAttribute("aria-pressed",on);});
     go.disabled=v===live;go.textContent=v===live?"מוצג עכשיו במסך":"הצג במסך: "+name;
     if(fr.getAttribute("data-v")!==v&&fr.src){fr.setAttribute("data-v",v);try{fr.contentWindow.postMessage({luachView:v},location.origin);}catch(e){}}
   }
-  function openDesign(){var fr=$("designFrame"),w=$("designBox").clientWidth;if(w)fr.style.transform="scale("+(w/1280)+")";if(!fr.src){var v=pickedView===null?liveView():pickedView;fr.setAttribute("data-v",v);fr.onload=function(){fr.contentWindow.postMessage({luachView:fr.getAttribute("data-v")},location.origin);};fr.src="./?preview=1&design=1&view="+v;}}
+  function openDesign(){loadThumbs();var fr=$("designFrame"),w=$("designBox").clientWidth;if(w)fr.style.transform="scale("+(w/1280)+")";if(!fr.src){var v=pickedView===null?liveView():pickedView;fr.setAttribute("data-v",v);fr.onload=function(){fr.contentWindow.postMessage({luachView:fr.getAttribute("data-v")},location.origin);};fr.src="./?preview=1&design=1&view="+v;}}
   window._openDesign=openDesign;window.addEventListener("resize",function(){if($("designBox").clientWidth)openDesign();});
   /* כל מה שהלוח יודע להציג, בשביל התצוגות המעוצבות */
   function skyFor(now){var a=sunrise(now),b=sunset(now),t=now.getTime(),M=60000;if(!a||!b)return "night";a=a.getTime();b=b.getTime();if(t>a+25*M&&t<b-35*M)return "day";return t>a-40*M&&t<b+45*M?"dusk":"night";}

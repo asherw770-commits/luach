@@ -351,6 +351,16 @@
   .chips button.live:not(.on){box-shadow:inset 0 0 0 2px var(--c-btn);}
   .m-wrap :focus-visible,.tabbar :focus-visible,.sw input:focus-visible ~ .track{outline:3px solid var(--c-accent);outline-offset:2px;}
   .chips.big button{min-height:44px}
+  .tabpage[data-page="design"] .c-group{overflow:visible;}
+  .dz-wrap{position:sticky;top:0;z-index:3;padding:12px 16px 14px;background:var(--c-bg);border-radius:0 0 18px 18px;}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px 12px;padding:14px 16px 18px;}
+  .vgrid button{display:block;min-width:0;padding:0;border:0;background:none;color:var(--c-text);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;text-align:center;}
+  .vgrid i{display:block;aspect-ratio:16/9;border-radius:12px;background:var(--c-fill) center/cover;box-shadow:0 4px 12px -4px rgba(0,0,0,.35);}
+  .vgrid span{display:block;padding:7px 2px 2px;line-height:1.25;}
+  .vgrid .on i{outline:3px solid var(--c-btn);outline-offset:2px;}
+  .vgrid .live:not(.on) i{outline:2px solid var(--c-btn);outline-offset:2px;}
+  .vgrid .live span:after{content:"במסך";display:inline-block;margin-right:6px;padding:1px 7px;border-radius:9px;background:var(--c-btn);color:#fff;font-size:.78rem;}
+  .vgrid button:active{transform:scale(.97);}
   /* חלקות: בלי פילטר כשהבהירות מלאה, ובלי אנימציית רקע כשתצוגה או הגרלה מכסות אותו */
   .br1 .display:not(.dimmed){filter:none;isolation:isolate}
   body.bg-still:not(.mode-manage){animation:none!important}
