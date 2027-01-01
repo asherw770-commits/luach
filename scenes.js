@@ -55,9 +55,13 @@
     if(d.msgs.length)c.msg={min:31,max:58,text:d.msgs.join("  •  "),html:function(t,p){return '<div class="hd">'+(d.msgs.length>1?'הודעות':'הודעה')+(p?'<i>'+p+'</i>':'')+'</div><div class="tx">'+esc(t).replace(/ +• +/g,'</div><div class="tx sep">')+'</div>';}};
     return c;
   }
-  function setPhoto(b,list,now){
+  function setPhoto(b,list,now,day){
     if(!list.length)return;var u=list[Math.floor(now/PHOTO)%list.length];if(b.want===u)return;b.want=u;
-    var im=new Image();im.onload=function(){if(b.want!==u)return;var old=b.img;im.className="ph"+(im.naturalWidth<im.naturalHeight*1.2?" tall":"")+(im.naturalWidth<im.naturalHeight*1.65?" mid":"");b.body.appendChild(im);b.img=im;setTimeout(function(){im.classList.add("on");if(old)setTimeout(function(){if(old.parentNode)old.remove();},900);},30);};im.src=u;}
+    var im=new Image();im.onload=function(){if(b.want!==u)return;var old=b.img,bd=b.body,bg=bd.querySelector(".phb");if(bg)bg.remove();
+      /* תמונת התאריך בחלון רחב: מוצגת שלמה על רקע מטושטש שלה, כדי שהפנים לא ייחתכו */
+      var whole=u===day&&bd.clientHeight&&!bd.closest(".sc-cinema")&&im.naturalWidth/im.naturalHeight<.7*bd.clientWidth/bd.clientHeight;
+      if(whole){bg=document.createElement("i");bg.className="phb";bg.style.backgroundImage="url("+u+")";bd.insertBefore(bg,bd.firstChild);im.style.objectFit="contain";}
+      im.className="ph"+(im.naturalWidth<im.naturalHeight*1.2?" tall":"")+(im.naturalWidth<im.naturalHeight*1.65?" mid":"");b.body.appendChild(im);b.img=im;setTimeout(function(){im.classList.add("on");if(old)setTimeout(function(){if(old.parentNode)old.remove();},900);},30);};im.src=u;}
 
   /* ===== לוח פתקים ===== */
   var GAP=34;
@@ -129,7 +133,7 @@
     var lim=STY[style].lim||{};for(k in lim)if(c[k]){c[k].min=lim[k][0];c[k].max=lim[k][1];}
     for(k in c)if(boxes[k]&&have[k])put(boxes[k],c[k],d.now);
     stage.style.visibility=fontsOk?"":"hidden";
-    if(have.photo)setPhoto(boxes.photo,d.photos,d.now);
+    if(have.photo)setPhoto(boxes.photo,d.photos,d.now,d.dayPhoto);
     (boxes.clock||boxes.bar).sec.style.width=d.sec+"%";
   }
   STY.notes={lay:layNotes};

@@ -501,6 +501,10 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   var photoW={};
   REBBE_PHOTOS.forEach(function(u,i){var im=new Image();im.onload=function(){photoW[i]=Math.max(im.naturalWidth,im.naturalHeight);};im.src=u;});
   function rebbeSharpPhotos(){var hid=rebbeHiddenArr(),a=[];REBBE_PHOTOS.forEach(function(u,i){if(hid.indexOf(i)<0&&!(photoW[i]<900))a.push(u);});return a.length>=3?a:rebbeActivePhotos();}
+  /* ביום של אחד מאדמו״רי חב״ד מוצגת תמונתו. רק תמונות שמוטבעות באתר, ובלי לדרוס תמונה שכבר נקבעה לתאריך */
+  var DAY_PHOTO={};
+  (function(){var ok=["zekan","tzemach","rashab","rayatz","levik"].map(function(k){return _PB[k];}).filter(Boolean);
+    Object.keys(CHABAD_DAYS).forEach(function(k){if(REBBE_DATED[k])return;CHABAD_DAYS[k].some(function(e){if(e.p&&ok.indexOf(e.p)>=0){REBBE_DATED[k]=DAY_PHOTO[k]=e.p;return true;}return false;});});})();
   function rebbePhotoFor(d){
     if(!REBBE_PHOTOS.length)return "";
     var p=hebParts(d);if(p){var k=p.mon+"-"+p.day;if(REBBE_DATED[k])return REBBE_DATED[k];}
@@ -589,7 +593,7 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
     var hy=hayomYomFor(now),rhy=document.getElementById("rHyy");
     if(rhy){if(hy&&hy.s){document.getElementById("rHyyDate").textContent=hebrewDate(now);document.getElementById("rHyyText").textContent=hy.s;rhy.hidden=false;}else rhy.hidden=true;}
     /* גלריית התמונות ב"הכל יחד": קודם כל התמונות שהועלו (board/media), ואם אין — תמונות הרבי כגיבוי. */
-    var gal=(function(){var im=(mediaList||[]).filter(function(m){return m&&(m.type==="image"||!m.type)&&m.url;}).map(function(m){return m.url;});return im.length?im:rebbeSharpPhotos();})();
+    var gal=(function(){var im=(mediaList||[]).filter(function(m){return m&&(m.type==="image"||!m.type)&&m.url;}).map(function(m){return m.url;});var hp=hebParts(now),dp=hp&&DAY_PHOTO[hp.mon+"-"+hp.day];return im.length?(dp?[dp].concat(im):im):dp?[dp]:rebbeSharpPhotos();})();
     var n=gal.length,img=document.getElementById("rPhoto"),dots=document.getElementById("rDots");
     if(img&&n){var idx=Math.floor(now.getTime()/12000)%n;if(img.getAttribute("data-src")!==gal[idx]){img.src=gal[idx];img.setAttribute("data-src",gal[idx]);img.classList.add("on");}if(dots){if(dots.childElementCount!==n){dots.innerHTML="";for(var i=0;i<n;i++)dots.appendChild(document.createElement("i"));}for(var j=0;j<dots.children.length;j++)dots.children[j].classList.toggle("on",j===idx);}}
   }
@@ -609,11 +613,11 @@ var MEDIA_UPLOAD = { cloud: "ri3ldqxm", preset: "luach770" };
   function skyFor(now){var a=sunrise(now),b=sunset(now),t=now.getTime(),M=60000;if(!a||!b)return "night";a=a.getTime();b=b.getTime();if(t>a+25*M&&t<b-35*M)return "day";return t>a-40*M&&t<b+45*M?"dusk":"night";}
   function sceneData(now){
     var evs=isChanukah(now)?[]:dayEvents(now),hy=hayomYomFor(now),ks=config.ksShow?sofZmanKS(now):null,om=omerDay(now),cd=dailyCdMs(now),dm=config.dailyVidEnabled&&config.dailyVidUrl?dailyVidMinute():null;
-    var up=(mediaList||[]).filter(function(m){return m&&(m.type==="image"||!m.type)&&m.url;}).map(function(m){return m.url;}),rp=rebbePhotoFor(now);
+    var up=(mediaList||[]).filter(function(m){return m&&(m.type==="image"||!m.type)&&m.url;}).map(function(m){return m.url;}),rp=rebbePhotoFor(now),hp=hebParts(now),dp=hp&&DAY_PHOTO[hp.mon+"-"+hp.day];
     var ev=evs.length?evs[Math.floor(now.getTime()/90000)%evs.length]:null;
     return {sky:skyFor(now),now:now.getTime(),h:pad2(now.getHours()),m:pad2(now.getMinutes()),sec:((now.getSeconds()+now.getMilliseconds()/1000)/60*100).toFixed(2),dow:fDow?fDow.format(now):"",hdate:hebrewDate(now)||"",omer:om?omerNusach(om):"",
       ks:ks?fmtHM(ks):"",lo:effectiveLightsOut()||"",daily:dm!=null?Math.floor(dm/60)+":"+pad2(dm%60):"",dailyIn:cd!=null?msToMMSS(cd):"",ev:computeEvent(now),raffle:window.LuachRaffle?LuachRaffle.countdown():null,
-      msgs:activeMessages().map(function(m){return String(m.text||"").trim();}).filter(Boolean),hyy:hy&&hy.s&&config.hyyMode!=="off"?hy.s:"",story:ev?{t:ev.t||"",s:ev.s||""}:null,photos:up.length?up:rp?[rp]:[]};
+      msgs:activeMessages().map(function(m){return String(m.text||"").trim();}).filter(Boolean),hyy:hy&&hy.s&&config.hyyMode!=="off"?hy.s:"",story:ev?{t:ev.t||"",s:ev.s||""}:null,photos:up.length?(dp?[dp].concat(up):up):rp?[rp]:[],dayPhoto:dp||""};
   }
   function renderClock(){
     forceDesign();var now=new Date();
