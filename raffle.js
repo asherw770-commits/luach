@@ -3,7 +3,7 @@
    וכל מסך מצייר את ההצגה לפי השעה המסונכרנת — לכן כמה מסכים רצים יחד, וריענון באמצע ממשיך מאותו מקום. */
 (function(){
   "use strict";
-  var INTRO=6500,INTRO_CLASS=21500,PACE={normal:18500,fast:10500},HOLD=15*60000,MAX_NAMES=80;
+  var INTRO=6500,INTRO_CLASS=21500,PACE={normal:21708,fast:10500},HOLD=15*60000,MAX_NAMES=80;
   var ctx=null,setup=null,show=null,admin=false;
 
   /* ===== פרסים: ציורים מקוריים (לא לוגו של היצרן) וצבע לכל פרס ===== */
@@ -240,20 +240,28 @@
     try{wheel=LuachWheel.create(cv,used.map(function(k){var p=show.prizes[k];return {color:(ART[p.art]||ART.gift).c,src:srcOf(p.art)};}));}catch(e){wheel=null;}
   }
   /* שלבי הפריט, כחלק מהזמן שלו: סיבוב, הדגשה, הכרטיס נכנס, גירוד, זכייה */
-  var SP0=.043,SP1=.65,OUT0=.715,SC0=.75,SC1=.84;
+  var SP0,SP1,OUT0,SC0,SC1,phT=0;
+  function phases(T){if(phT===T)return;phT=T;if(T===PACE.normal){/* סיבוב של 14.4 שניות, ואחריו אותם זמנים כמו בפסקול */SP0=795/T;SP1=15233/T;OUT0=16435/T;SC0=17083/T;SC1=18748/T;}else{SP0=.043;SP1=.65;OUT0=.715;SC0=.75;SC1=.84;}}
   function drawWheel(i,u,T,t){
-    var salt=show.startAt%97,sp=cl((f0(u,T)-SP0)/(SP1-SP0)),dk=q(".rf-dark"),ten=sp>=1?1-cl((f0(u,T)-SP1)/.012):cl((sp-.52)/.2);ten=ten*ten*(3-2*ten);if(dk._o!==ten){dk._o=ten;dk.style.opacity=ten;dk.style.display=ten?"":"none";}
+    phases(T);var salt=show.startAt%97,sp=cl((f0(u,T)-SP0)/(SP1-SP0)),dk=q(".rf-dark"),ten=sp>=1?1-cl((f0(u,T)-SP1)/.012):cl((sp-.45)/.5);ten=ten*ten*(3-2*ten);if(weak)ten=0;if(dk._o!==ten){dk._o=ten;dk.style.opacity=ten;dk.style.display=ten?"":"none";}
+    /* אחרי העצירה המצלמה נשארת קרובה עוד רגע, ואז מתרחקת */
+    var zoom=sp>=1?1-cl((u/T-SP1-.03)/.024):cl((sp-.45)/.5);zoom=zoom*zoom*(3-2*zoom);
     var cv=q(".rf-wheel"),f=u/T,k=cl((f-OUT0)/.05);
     if(!wheel||k>=1){cv.style.display="none";return;}
     cv.style.display="";var e=k*k,enter=i?1:1-Math.pow(1-cl(u/500),3);
-    cv.style.transform="translate(-52%,-46%) translateX("+(-(e+1-enter)*110)+"vmin) rotate("+(-e*30)+"deg) scale("+(1+.16*ten).toFixed(4)+")";
+    cv.style.transform="translate(-52%,-46%) translateX("+(-(e+1-enter)*110)+"vmin) rotate("+(-e*30)+"deg) scale("+(1+.34*zoom+.012*beat(u,T,sp)*zoom).toFixed(4)+")";
     var S=(SP1-SP0)*T,p=used.indexOf(show.items[i].p),pr=i?used.indexOf(show.items[i-1].p):0;
     function at(x){return wheel.angle(i,p,pr,(x-SP0*T)/S,S/1000,salt);}
-    var th=at(u),v=(at(u+8)-at(u-8))/.016;wheel.draw(th,v,t,cl((f-SP1-.01)/.02));
-    if(f>SP0&&f<SP1&&ts0>slowAt){var dt=ts0-slowAt;slowAt=ts0;if(dt<400){slowN++;slowSum+=dt;if(slowN===45){if(slowSum/45>42)wheel.lite();slowN=slowSum=0;}}}
+    var th=at(u),v=(at(u+8)-at(u-8))/.016;wheel.draw(th,v,t,cl((f-SP1-.01)/.02),sp>.3&&sp<1?cl((2.2-Math.abs(v))/1.4):sp>=1?1:0);
+    if(f>SP0&&f<SP1&&ts0>slowAt){var dt=ts0-slowAt;slowAt=ts0;if(dt<400){slowN++;slowSum+=dt;if(slowN===45){if(slowSum/45>34){weak=true;wheel.lite();}slowN=slowSum=0;}}}
     var n=wheel.ticks(th);if(n!==lastTick){if(ts0-lastTickAt>42&&Math.abs(v)>.01){lastTickAt=ts0;var au=audio();if(au)au.tick(1-cl(Math.abs(v)/2.2));}lastTick=n;}
   }
-  var ts0=0,slowAt=0,slowN=0,slowSum=0;
+  /* פעימת הלב של הפסקול: המצלמה נושמת איתה */
+  function beat(u,T,sp){if(sp<=0||sp>=1||T!==PACE.normal)return 0;var x=(u-SP0*T)/1000-6.4168;if(x<0)return 0;x%=.80209;var g=function(a){return a<0?0:Math.exp(-a*9)*Math.min(1,a*30);};return g(x)+.6*g(x-.152);}
+  var clk=0,clkTs=0,clkId="";
+  /* שעון שצמוד לקצב המסך ומתיישר לאט לשעון המשותף, כדי שהתנועה לא תרעד */
+  function smooth(ts){var e=elapsed(),d=ts-clkTs;if(clkId!==show.id||d<0||d>400)clk=e;else{clk+=d;var x=e-clk;clk=Math.abs(x)>150?e:clk+x*.02;}clkId=show.id;clkTs=ts;return clk;}
+  var weak=false,ts0=0,slowAt=0,slowN=0,slowSum=0;
   function f0(u,T){return u/T;}
   function cl(x){return x<0?0:x>1?1:x;}
   function page(cls){el.setAttribute("data-p",cls);["intro","cls","one","fin"].forEach(function(p){q(".rf-"+p).classList.toggle("on",p===cls);});}
@@ -382,7 +390,7 @@
     raf=requestAnimationFrame(frame);
     if(!show||!show.items)return;
     var k=Math.min(4,lastFrame?(ts-lastFrame)/16.7:1);lastFrame=ts;
-    var t=elapsed(),T=itemMs(),end=endOfItems(),key,i=-1;
+    var t=smooth(ts),T=itemMs(),end=endOfItems(),key,i=-1;phases(T);
     if(t<introMs())key="intro";else if(t>=end)key="fin";else{i=Math.floor((t-introMs())/T);key="i"+i;}
     key=show.id+key;
     if(key!==curKey){
